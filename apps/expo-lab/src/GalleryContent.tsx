@@ -186,20 +186,21 @@ const markupSamples = [
 	'<t:1700000000:f> and <t:1700000000:R>',
 	':rocket: :tada:',
 	'😀',
+	'[Rocket.Chat](https://rocket.chat) link test',
+	'inline `code` and **bold `code`**',
 ];
 
 
-// ponytail: sharing plan — what can share web code vs native-only, and what blocks each
 const sharingPlan: { status: string; label: string; detail: string }[] = [
 	{ status: '✅', label: 'Callout, Divider, AlertBlock, CalloutBlock, DividerBlock', detail: 'Tamagui styled(View) — shared with web' },
 	{ status: '✅', label: 'CheckBox, Tag, Badge, Chip, ToggleSwitch, Avatar, Icon', detail: 'Tamagui native — same code both platforms' },
 	{ status: '✅', label: 'Message, Item, SidebarItem, Banner, NavBar, Contextualbar, Field, Inputs', detail: 'Tamagui native — same code both platforms' },
-	{ status: '✅', label: 'Box.native.tsx', detail: 'View/Text mapper — fontScale, color tokens, spacing, flex layout' },
+	{ status: '✅', label: 'Box.native.tsx', detail: 'View/Text/Pressable/TextInput/Image + a(Linking)/code(mono)/img(RN Image)' },
 	{ status: '✅', label: 'Button.native.tsx', detail: 'Pressable with button tokens — same variants as web' },
 	{ status: '✅', label: 'SectionBlock, ContextBlock, HeaderBlock, ActionsBlock', detail: 'Web blocks shared via Box/Button native variants' },
-	{ status: '🔒', label: 'ImageBlock', detail: 'Web uses document.createElement(img) preload — native needs RN Image' },
-	{ status: '🔒', label: 'MarkdownBlock', detail: 'Web uses useAppTranslation (react-i18next) — native stays separate' },
-	{ status: '⚡', label: 'Theme tokens (gazzodown, fuselage-ui-kit native)', detail: 'POC: fuselage-tokens JSON replaces hardcoded hex — light only, dark when theme lands' },
+	{ status: '🔒', label: 'Modal, Select, Menu, Tooltip', detail: 'Need DOM alternatives (portal, focus trap, positioning)' },
+	{ status: '🔒', label: 'UiKit: Video/Carousel/TaskCard/VideoConf', detail: 'No native override; uses window.* or useTranslation' },
+	{ status: '⚡', label: 'Gazzodown gaps: Tables, KaTeX', detail: 'Tables = monospace fallback; KaTeX = unsupported label' },
 ];
 
 function SharingPlan() {
@@ -215,7 +216,7 @@ function SharingPlan() {
 				</View>
 			))}
 			<RNText style={{ fontSize: 10, color: '#888', marginTop: 4 }}>
-				Box/Button .native.tsx unblock 4 blocks. ImageBlock stays native (RN Image). MarkdownBlock stays native (i18n dep).
+				Box maps a/code/img tags. UiKit has native renderer. Gazzodown has Markup.native.tsx.
 			</RNText>
 		</View>
 	);
