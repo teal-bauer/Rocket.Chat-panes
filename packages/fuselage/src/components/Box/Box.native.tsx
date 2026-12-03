@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View, Text, type ViewStyle, type TextStyle, type StyleProp } from 'react-native';
+import { Image, Linking, Pressable, View, Text, type ViewStyle, type TextStyle, type StyleProp } from 'react-native';
 import typographyTokens from '@rocket.chat/fuselage-tokens/dist/typography.json';
 import fontTokens from '@rocket.chat/fuselage-tokens/dist/font.json';
 import borderTokens from '@rocket.chat/fuselage-tokens/dist/border.json';
@@ -11,7 +11,7 @@ const { radius } = borderTokens;
 type FontScaleKey = keyof typeof scales;
 type RadiusKey = keyof typeof radius;
 
-const textElements: ReadonlySet<string> = new Set(['span', 'em', 'strong', 'label', 'b', 'i']);
+const textElements: ReadonlySet<string> = new Set(['span', 'em', 'strong', 'label', 'b', 'i', 'a', 'code']);
 
 const headerElements: ReadonlySet<string> = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 
@@ -128,8 +128,39 @@ function buildTextStyle(fontScale: string | undefined, color: string | undefined
 
 function Box({ is, children, fontScale, color, display, withTruncatedText, style, ...rest }: BoxProps) {
 	if (display === 'none') return null;
-	const isInline = is !== undefined && textElements.has(is);
-	const isHeader = is !== undefined && headerElements.has(is);
+
+	const tag = typeof is === 'string' ? is : undefined;
+	const isInline = tag !== undefined && textElements.has(tag);
+	const isHeader = tag !== undefined && headerElements.has(tag);
+	const onPress = rest.onPress as (() => void) | undefined;
+	const onClick = rest.onClick as (() => void) | undefined;
+	let handler = onPress ?? onClick;
+
+	if (tag === 'a' && !handler) {
+		const href = rest.href as string | undefined;
+		if (href) {
+			handler = () => {
+				Linking.openURL(href).catch(() => {});
+			};
+		}
+	}
+
+	if (tag === 'img') {
+		const src = rest.src as string | undefined;
+		if (src) {
+			const imgWidth = parseSpacing(rest.width as string | number);
+			const imgHeight = parseSpacing(rest.height as string | number);
+			return (
+				<Image
+					source={{ uri: src }}
+					style={[{ width: imgWidth ?? undefined, height: imgHeight ?? undefined }, style as any]}
+					resizeMode='contain'
+					accessibilityLabel={rest.alt as string | undefined}
+				/>
+			);
+		}
+		return null;
+	}
 
 	if (isInline || isHeader) {
 		const textStyle = buildTextStyle(fontScale, color);
@@ -141,7 +172,13 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, style
 				textStyle.lineHeight = parsed as number;
 			}
 		}
-		return (
+		if (tag === 'code') {
+			textStyle.fontFamily = 'monospace';
+		}
+		if (tag === 'a' && !color) {
+			textStyle.color = font.info;
+		}
+		const textElement = (
 			<Text
 				style={[textStyle, style as TextStyle]}
 				numberOfLines={withTruncatedText ? 1 : undefined}
@@ -150,9 +187,20 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, style
 				{children}
 			</Text>
 		);
+		if (handler) {
+			return <Pressable onPress={handler}>{textElement}</Pressable>;
+		}
+		return textElement;
 	}
 
 	const viewStyle = buildViewStyle(rest as BoxProps);
+	if (handler) {
+		return (
+			<Pressable onPress={handler} style={[viewStyle, style as ViewStyle]}>
+				{children}
+			</Pressable>
+		);
+	}
 	return <View style={[viewStyle, style as ViewStyle]}>{children}</View>;
 }
 
