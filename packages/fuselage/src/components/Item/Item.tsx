@@ -586,6 +586,7 @@ const Item = (props: ItemProps) => {
 					ring={ring}
 					dragging={!!dragging}
 					wrapping={!!wrap}
+					pointerEvents={pressable ? undefined : 'box-none'}
 					className={classes}
 					render={
 						<li
@@ -621,6 +622,7 @@ const Item = (props: ItemProps) => {
 					ring={ring}
 					dragging={!!dragging}
 					wrapping={!!wrap}
+					pointerEvents={pressable ? undefined : 'box-none'}
 					className={classes}
 					render={
 						<a
@@ -659,6 +661,7 @@ const Item = (props: ItemProps) => {
 					ring={ring}
 					dragging={!!dragging}
 					wrapping={!!wrap}
+					pointerEvents={pressable ? undefined : 'box-none'}
 					className={classes}
 					render={
 						<label
@@ -692,6 +695,7 @@ const Item = (props: ItemProps) => {
 				ring={ring}
 				dragging={!!dragging}
 				wrapping={!!wrap}
+				pointerEvents={pressable ? undefined : 'box-none'}
 				className={classes}
 				render={
 					<div
