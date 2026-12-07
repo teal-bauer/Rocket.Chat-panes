@@ -47,27 +47,23 @@ const headerBtnText = { fontSize: 14, fontWeight: '500' as const, color: '#2f343
 function RoomRow({ item, session, onOpen }: { item: RoomItem; session: Session; onOpen: (room: RoomItem) => void }) {
 	const highlighted = item.unread > 0;
 	return (
-		<TouchableOpacity activeOpacity={0.7} onPress={() => onOpen(item)}>
-			<View pointerEvents='none'>
-				<SidebarItem is='div' highlighted={highlighted}>
-					<SidebarItemAvatarWrapper>
-						<AppAvatar url={roomAvatarUrl(session, item)} size='x36' />
-					</SidebarItemAvatarWrapper>
-					<SidebarItemCol>
-						<SidebarItemRow>
-							<SidebarItemIcon icon={roomIcon[item.t]} />
-							<SidebarItemTitle>{item.title}</SidebarItemTitle>
-							<SidebarItemTimestamp>{formatTimestamp(item.lm)}</SidebarItemTimestamp>
-						</SidebarItemRow>
-						<SidebarItemRow>
-							<SidebarItemContent>{subtitle(item)}</SidebarItemContent>
-							{highlighted && <SidebarItemBadge variant='primary'>{item.unread}</SidebarItemBadge>}
-						</SidebarItemRow>
-					</SidebarItemCol>
-				</SidebarItem>
-			</View>
-		</TouchableOpacity>
-	);
+		<SidebarItem is='div' highlighted={highlighted} onPress={() => onOpen(item)}>
+			<SidebarItemAvatarWrapper>
+				<AppAvatar url={roomAvatarUrl(session, item)} size='x36' />
+			</SidebarItemAvatarWrapper>
+			<SidebarItemCol>
+				<SidebarItemRow>
+					<SidebarItemIcon icon={roomIcon[item.t]} />
+					<SidebarItemTitle>{item.title}</SidebarItemTitle>
+					<SidebarItemTimestamp>{formatTimestamp(item.lm)}</SidebarItemTimestamp>
+				</SidebarItemRow>
+				<SidebarItemRow>
+					<SidebarItemContent>{subtitle(item)}</SidebarItemContent>
+					{highlighted && <SidebarItemBadge variant='primary'>{item.unread}</SidebarItemBadge>}
+				</SidebarItemRow>
+			</SidebarItemCol>
+		</SidebarItem>
+);
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
