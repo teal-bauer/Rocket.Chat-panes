@@ -59,6 +59,7 @@ export const defaultFeaturesPreview: FeaturePreviewProps[] = [
 		group: 'Navigation',
 		value: false,
 		enabled: true,
+		enableQuery: { name: 'secondarySidebar', value: false },
 	},
 ];
 
