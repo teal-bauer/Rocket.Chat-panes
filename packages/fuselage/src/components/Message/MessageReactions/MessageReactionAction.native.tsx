@@ -1,7 +1,10 @@
+import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
 import type { HTMLAttributes } from 'react';
 import { Pressable } from 'react-native';
 
 import { Icon } from '../../Icon';
+
+const stroke = strokeTokens.light;
 
 export type MessageReactionActionProps = HTMLAttributes<HTMLDivElement>;
 
@@ -16,7 +19,7 @@ const MessageReactionAction = ({ className: _className, onClick }: MessageReacti
 			paddingVertical: 2,
 			borderRadius: 12,
 			borderWidth: 1,
-			borderColor: '#E4E7EA',
+			borderColor: stroke.light,
 		}}
 		accessibilityRole='button'
 	>
