@@ -9,6 +9,10 @@ on:
       enterprise-license:
         required: false
         type: string
+      cache-only:
+        description: Populate the unit-test cache after a queued merge to develop
+        type: boolean
+        default: false
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -32,8 +36,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        concurrency: [1, 2, 3]
-        isolation: [none, process]
+        concurrency: ${{ fromJSON(inputs.cache-only && '[1]' || '[1,2,3]') }}
+        isolation: ${{ fromJSON(inputs.cache-only && '["none"]' || '["none","process"]') }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,7 +54,12 @@ jobs:
 
       - uses: ./.github/actions/restore-packages
 
+      - name: Seed unit-test cache
+        if: inputs.cache-only
+        run: yarn testunit --concurrency=1
+
       - name: Unit Test
+        if: ${{ !inputs.cache-only }}
         id: unit
         env:
           METEOR_TEST_ISOLATION: ${{ matrix.isolation }}
@@ -59,7 +68,8 @@ jobs:
           while :; do awk '/^MemAvailable:/ { print $2 }' /proc/meminfo; sleep 1; done > "$RUNNER_TEMP/unit-memory-kib" &
           sampler=$!
           trap 'kill "$sampler" 2>/dev/null || true' EXIT
-          yarn testunit --concurrency="$WORKSPACE_CONCURRENCY"
+          jq '.tasks.testunit.cache = false' turbo.json > "$RUNNER_TEMP/turbo-benchmark.json"
+          yarn testunit --root-turbo-json="$RUNNER_TEMP/turbo-benchmark.json" --concurrency="$WORKSPACE_CONCURRENCY"
 
       - name: Report unit test memory
         if: ${{ !cancelled() && steps.unit.outcome != 'skipped' }}
@@ -69,14 +79,14 @@ jobs:
           sudo dmesg --color=never | grep -Ei 'out of memory|oom-kill|killed process' || true
 
       - name: Fuselage frame platform check
+        if: ${{ !inputs.cache-only }}
         run: yarn workspace @rocket.chat/fuselage test:verify
 
       - uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-        if: matrix.concurrency == 1 && matrix.isolation == 'process'
+        if: ${{ !inputs.cache-only && matrix.concurrency == 1 && matrix.isolation == 'process' }}
         with:
           flags: unit
           verbose: true
           token: ${{ secrets.CODECOV_TOKEN }}
-          # tests don't re-run on the develop push, so the merge queue run (same SHA
-          # that lands on develop) provides the develop coverage baseline
+          # The merge queue provides the coverage baseline for the SHA that lands on develop.
           override_branch: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/develop' && 'develop' || '' }}
