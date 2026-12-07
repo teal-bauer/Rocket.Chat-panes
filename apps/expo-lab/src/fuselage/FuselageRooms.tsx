@@ -49,22 +49,22 @@ function RoomRow({ item, session, onOpen }: { item: RoomItem; session: Session; 
 	return (
 		<TouchableOpacity activeOpacity={0.7} onPress={() => onOpen(item)}>
 			<View pointerEvents='none'>
-			<SidebarItem is='div' highlighted={highlighted}>
-				<SidebarItemAvatarWrapper>
-					<AppAvatar url={roomAvatarUrl(session, item)} size='x36' />
-				</SidebarItemAvatarWrapper>
-				<SidebarItemCol>
-					<SidebarItemRow>
-						<SidebarItemIcon icon={roomIcon[item.t]} />
-						<SidebarItemTitle>{item.title}</SidebarItemTitle>
-						<SidebarItemTimestamp>{formatTimestamp(item.lm)}</SidebarItemTimestamp>
-					</SidebarItemRow>
-					<SidebarItemRow>
-						<SidebarItemContent>{subtitle(item)}</SidebarItemContent>
-						{highlighted && <SidebarItemBadge variant='primary'>{item.unread}</SidebarItemBadge>}
-					</SidebarItemRow>
-				</SidebarItemCol>
-			</SidebarItem>
+				<SidebarItem is='div' highlighted={highlighted}>
+					<SidebarItemAvatarWrapper>
+						<AppAvatar url={roomAvatarUrl(session, item)} size='x36' />
+					</SidebarItemAvatarWrapper>
+					<SidebarItemCol>
+						<SidebarItemRow>
+							<SidebarItemIcon icon={roomIcon[item.t]} />
+							<SidebarItemTitle>{item.title}</SidebarItemTitle>
+							<SidebarItemTimestamp>{formatTimestamp(item.lm)}</SidebarItemTimestamp>
+						</SidebarItemRow>
+						<SidebarItemRow>
+							<SidebarItemContent>{subtitle(item)}</SidebarItemContent>
+							{highlighted && <SidebarItemBadge variant='primary'>{item.unread}</SidebarItemBadge>}
+						</SidebarItemRow>
+					</SidebarItemCol>
+				</SidebarItem>
 			</View>
 		</TouchableOpacity>
 	);

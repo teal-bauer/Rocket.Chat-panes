@@ -388,7 +388,11 @@ export function FuselageRoom({ session, room, onBack }: Props) {
 					if (item.t) row = <SystemMessageRow message={item} />;
 					else if (item.tmid) row = <ThreadReplyRow message={item} session={session} />;
 					else row = <NormalMessageRow message={item} session={session} onUserPress={onUserPress} />;
-					return <TouchableOpacity activeOpacity={0.8} onLongPress={() => showMessageActions(item)}>{row}</TouchableOpacity>;
+					return (
+						<TouchableOpacity activeOpacity={0.8} onLongPress={() => showMessageActions(item)}>
+							{row}
+						</TouchableOpacity>
+					);
 				}}
 			/>
 			{cardUser && (

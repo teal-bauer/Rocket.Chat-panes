@@ -1,7 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
-import { cx, cxx } from '../../../helpers/composeClassNames';
-import { Box } from '../../Box';
+import { cx } from '../../../helpers/composeClassNames';
 
 export type MessageGenericPreviewDescriptionProps = {
 	children?: ReactNode;
@@ -9,16 +8,12 @@ export type MessageGenericPreviewDescriptionProps = {
 } & HTMLAttributes<HTMLDivElement>;
 
 const MessageGenericPreviewDescription = ({ children, clamp = false, className, ...props }: MessageGenericPreviewDescriptionProps) => (
-	<Box
-		className={cx(cxx('rcx-message-generic-preview__description')({ clamp }), className)}
+	<div
 		{...props}
-		is='div'
-		fontScale='c1'
-		color='default'
-		marginBlockEnd='x4'
+		className={cx('rcx-message-generic-preview__description', clamp && 'rcx-message-generic-preview__description--clamp', className)}
 	>
 		{children}
-	</Box>
+	</div>
 );
 
 export default MessageGenericPreviewDescription;

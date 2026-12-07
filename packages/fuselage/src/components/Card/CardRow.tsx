@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react';
+import type { AllHTMLAttributes, ReactNode } from 'react';
 
-import { Box } from '../Box';
+import { cx } from '../../helpers/composeClassNames';
 
 export type CardRowProps = {
 	children: ReactNode;
-};
+} & AllHTMLAttributes<HTMLElement>;
 
-const CardRow = ({ children }: CardRowProps) => (
-	<Box rcx-card__row>
+const CardRow = ({ children, className, ...props }: CardRowProps) => (
+	<div {...props} className={cx('rcx-card__row', className)}>
 		{children}
-	</Box>
+	</div>
 );
 
 export default CardRow;

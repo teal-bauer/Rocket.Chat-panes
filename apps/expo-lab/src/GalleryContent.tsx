@@ -418,39 +418,41 @@ export function Content() {
 				))}
 			</Cell>
 			<Cell name='Messages — text, markup, UiKit' column bleed>
-					<Message>
-						<MessageLeftContainer>
-							<AppAvatar url={mockAvatar('rocket.cat')} />
-						</MessageLeftContainer>
-						<MessageContainer>
-							<MessageHeader>
-								<MessageName>Rocket Cat</MessageName>
-								<MessageUsername>@rocket.cat</MessageUsername>
-								<MessageTimestamp>12:34</MessageTimestamp>
-							</MessageHeader>
-							<MessageBody>Hello from native Fuselage</MessageBody>
-						</MessageContainer>
-					</Message>
-					{markupSamples.map((sample) => {
-						const md = parse(sample, { colors: true, emoticons: true, katex: { dollarSyntax: true, parenthesisSyntax: true } });
-						return (
-							<Message key={sample}>
-								<MessageLeftContainer>
-									<AppAvatar url={mockAvatar('rocket.cat')} />
-								</MessageLeftContainer>
-								<MessageContainer>
-									<MessageHeader>
-										<MessageName>Markup Bot</MessageName>
-										<MessageTimestamp>12:35</MessageTimestamp>
-									</MessageHeader>
-									<View style={{ paddingVertical: 2 }}>
-										<Markup tokens={md} />
-									</View>
-								</MessageContainer>
-							</Message>
-						);
-					})}
-					{mockMessages.filter((m) => m.md).map((m) => (
+				<Message>
+					<MessageLeftContainer>
+						<AppAvatar url={mockAvatar('rocket.cat')} />
+					</MessageLeftContainer>
+					<MessageContainer>
+						<MessageHeader>
+							<MessageName>Rocket Cat</MessageName>
+							<MessageUsername>@rocket.cat</MessageUsername>
+							<MessageTimestamp>12:34</MessageTimestamp>
+						</MessageHeader>
+						<MessageBody>Hello from native Fuselage</MessageBody>
+					</MessageContainer>
+				</Message>
+				{markupSamples.map((sample) => {
+					const md = parse(sample, { colors: true, emoticons: true, katex: { dollarSyntax: true, parenthesisSyntax: true } });
+					return (
+						<Message key={sample}>
+							<MessageLeftContainer>
+								<AppAvatar url={mockAvatar('rocket.cat')} />
+							</MessageLeftContainer>
+							<MessageContainer>
+								<MessageHeader>
+									<MessageName>Markup Bot</MessageName>
+									<MessageTimestamp>12:35</MessageTimestamp>
+								</MessageHeader>
+								<View style={{ paddingVertical: 2 }}>
+									<Markup tokens={md} />
+								</View>
+							</MessageContainer>
+						</Message>
+					);
+				})}
+				{mockMessages
+					.filter((m) => m.md)
+					.map((m) => (
 						<Message key={m._id}>
 							<MessageLeftContainer>
 								<AppAvatar url={mockAvatar(m.u.username ?? 'user')} />
