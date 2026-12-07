@@ -1,0 +1,135 @@
+import borderTokens from '@rocket.chat/fuselage-tokens/dist/border.json';
+import fontTokens from '@rocket.chat/fuselage-tokens/dist/font.json';
+import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
+import surfaceTokens from '@rocket.chat/fuselage-tokens/dist/surface.json';
+import { isValidElement, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import type { KeyboardTypeOptions } from 'react-native';
+
+import type { InputBoxContract } from './InputBox.contract';
+import { mapPressHandlers } from '../../helpers/mapPressHandlers';
+
+const stroke = strokeTokens.light;
+const surface = surfaceTokens.light;
+const font = fontTokens.light;
+const { radius } = borderTokens;
+
+export type InputBoxProps = InputBoxContract & {
+	type?: 'text' | 'password' | 'number' | 'email' | 'url' | 'tel' | 'search' | 'textarea';
+	value?: string;
+	defaultValue?: string;
+	onChangeText?: (text: string) => void;
+	onFocus?: () => void;
+	onBlur?: () => void;
+	autoFocus?: boolean;
+	readOnly?: boolean;
+	testID?: string;
+};
+
+const keyboardTypes: Partial<Record<NonNullable<InputBoxProps['type']>, KeyboardTypeOptions>> = {
+	number: 'numeric',
+	email: 'email-address',
+	url: 'url',
+	tel: 'phone-pad',
+};
+
+type PressableAddon = { onClick?: () => void; onPress?: () => void };
+
+// The press handlers an addon element carries, such as the eye of a password input, which a non-touch node cannot receive
+const renderAddon = (addon: ReactNode, disabled: boolean | undefined) => {
+	const handlers = isValidElement<PressableAddon>(addon) && !disabled ? mapPressHandlers(addon.props) : {};
+
+	if (!Object.keys(handlers).length) {
+		return <View style={{ opacity: disabled ? 0.5 : 1 }}>{addon}</View>;
+	}
+
+	return (
+		<Pressable accessibilityRole='button' hitSlop={8} onPress={handlers.onPress}>
+			{addon}
+		</Pressable>
+	);
+};
+
+function InputBox({
+	type = 'text',
+	value,
+	defaultValue,
+	onChangeText,
+	onFocus,
+	onBlur,
+	autoFocus,
+	readOnly,
+	testID,
+	placeholder,
+	startAddon,
+	endAddon,
+	error,
+	small,
+	disabled,
+	invisible,
+}: InputBoxProps) {
+	const [focused, setFocused] = useState(false);
+	const multiline = type === 'textarea';
+
+	let borderColor: string = stroke.light;
+	if (error) {
+		borderColor = stroke.error;
+	} else if (focused) {
+		borderColor = stroke.highlight;
+	}
+
+	let opacity = 1;
+	if (invisible) {
+		opacity = 0;
+	} else if (disabled) {
+		opacity = 0.5;
+	}
+
+	return (
+		<View
+			style={{
+				flexDirection: 'row',
+				alignItems: multiline ? 'flex-start' : 'center',
+				minHeight: small ? 32 : 40,
+				paddingVertical: 8,
+				paddingHorizontal: 15,
+				borderWidth: 1,
+				borderRadius: radius.medium,
+				borderColor,
+				backgroundColor: disabled ? surface.disabled : surface.light,
+				opacity,
+			}}
+		>
+			{startAddon ? <View style={{ marginRight: 8 }}>{renderAddon(startAddon, disabled)}</View> : null}
+			<TextInput
+				testID={testID}
+				value={value}
+				defaultValue={defaultValue}
+				placeholder={placeholder}
+				placeholderTextColor={font.hint}
+				onChangeText={onChangeText}
+				onFocus={() => {
+					setFocused(true);
+					onFocus?.();
+				}}
+				onBlur={() => {
+					setFocused(false);
+					onBlur?.();
+				}}
+				autoFocus={autoFocus}
+				editable={!disabled && !readOnly}
+				multiline={multiline}
+				secureTextEntry={type === 'password'}
+				keyboardType={keyboardTypes[type]}
+				autoCapitalize={type === 'text' || type === 'textarea' ? undefined : 'none'}
+				accessibilityState={{ disabled }}
+				aria-invalid={!!error}
+				style={{ flex: 1, padding: 0, fontSize: 14, lineHeight: 20, fontWeight: '500', color: font.titlesLabels }}
+			/>
+			{endAddon ? <View style={{ marginLeft: 8 }}>{renderAddon(endAddon, disabled)}</View> : null}
+		</View>
+	);
+}
+
+export default InputBox;
