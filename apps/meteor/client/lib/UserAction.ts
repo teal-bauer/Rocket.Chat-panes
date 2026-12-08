@@ -23,7 +23,7 @@ const activityTimeouts = new Map();
 const activityRenews = new Map();
 const continuingIntervals = new Map();
 const roomActivities = new Map<string, Set<string>>();
-const rooms = new Map<string, (username: string, activityType: string[], extras?: object) => void>();
+const rooms = new Map<string, { panes: number; stop: () => void }>();
 
 const performingUsers = new Map<string, IRoomActivity>();
 const performingUsersEmitter = new Emitter<{ changed: void }>();
@@ -68,11 +68,21 @@ function handleStreamAction(rid: string, username: string, activityTypes: string
 	performingUsersEmitter.emit('changed');
 }
 export const UserAction = new (class {
+	// Two panes can show the same room, so they share one subscription.
 	addStream(rid: string): () => void {
-		if (rooms.get(rid)) {
-			throw new Error('UserAction - addStream should only be called once per room');
-		}
+		const entry = rooms.get(rid) ?? { panes: 0, stop: this.openActivityStream(rid) };
+		entry.panes++;
+		rooms.set(rid, entry);
 
+		return () => {
+			if (--entry.panes === 0) {
+				entry.stop();
+				rooms.delete(rid);
+			}
+		};
+	}
+
+	private openActivityStream(rid: string): () => void {
 		const handler = function (username: string, activityType: string[], extras?: object): void {
 			const uid = getUserId();
 			const user = uid ? Users.state.get(uid) : undefined;
@@ -82,16 +92,8 @@ export const UserAction = new (class {
 			}
 			handleStreamAction(rid, username, activityType, extras);
 		};
-		rooms.set(rid, handler);
 
-		const { stop } = sdk.stream('notify-room', [`${rid}/${USER_ACTIVITY}`], handler);
-		return () => {
-			if (!rooms.get(rid)) {
-				return;
-			}
-			stop();
-			rooms.delete(rid);
-		};
+		return sdk.stream('notify-room', [`${rid}/${USER_ACTIVITY}`], handler).stop;
 	}
 
 	performContinuously(rid: string, activityType: string, extras: IExtras = {}): void {

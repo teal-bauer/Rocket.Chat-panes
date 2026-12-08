@@ -5,6 +5,7 @@ import { useLayoutEffect, useState } from 'react';
 
 import RoomOpener from './RoomOpener';
 import RoomOpenerEmbedded from './RoomOpenerEmbedded';
+import RoomPanes from './panes/RoomPanes';
 
 export type RoomRouteProps = {
 	extractOpenRoomParams: (routeParams: Record<string, string | null | undefined>) => {
@@ -31,7 +32,11 @@ const RoomRoute = ({ extractOpenRoomParams }: RoomRouteProps) => {
 		return <RoomOpenerEmbedded {...params} />;
 	}
 
-	return <RoomOpener {...params} />;
+	return (
+		<RoomPanes>
+			<RoomOpener {...params} />
+		</RoomPanes>
+	);
 };
 
 export default RoomRoute;

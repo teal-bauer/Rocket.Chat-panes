@@ -9,10 +9,11 @@ import {
 	type RoomToolboxContextValue,
 } from '@rocket.chat/ui-contexts';
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useRoom } from '../contexts/RoomContext';
 import { getRoomGroup } from '../lib/getRoomGroup';
+import { useIsSidePane } from '../panes/SidePaneContext';
 import { useAppsRoomActions } from './hooks/useAppsRoomActions';
 import { useCoreRoomActions } from './hooks/useCoreRoomActions';
 import { useCoreRoomRoutes } from './hooks/useCoreRoomRoutes';
@@ -27,6 +28,10 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 	const openTab = useStableCallback((actionId: string, context?: string) => {
 		if (actionId === tab?.id && context === undefined) {
 			return closeTab();
+		}
+
+		if (isSidePane) {
+			return setPaneTab({ tab: actionId, context });
 		}
 
 		const routeName = router.getRouteName();
@@ -49,6 +54,10 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 	});
 
 	const closeTab = useStableCallback(() => {
+		if (isSidePane) {
+			return setPaneTab({});
+		}
+
 		const routeName = router.getRouteName();
 
 		if (!routeName) {
@@ -66,7 +75,10 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 		});
 	});
 
-	const context = useRouteParameter('context');
+	const isSidePane = useIsSidePane();
+	const [paneTab, setPaneTab] = useState<{ tab?: string; context?: string }>({});
+	const routeContext = useRouteParameter('context');
+	const context = isSidePane ? paneTab.context : routeContext;
 
 	const coreRoomActions = useCoreRoomActions();
 	const appsRoomActions = useAppsRoomActions();
@@ -87,7 +99,8 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 			.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
 	);
 
-	const tabActionId = useRouteParameter('tab');
+	const routeTab = useRouteParameter('tab');
+	const tabActionId = isSidePane ? paneTab.tab : routeTab;
 	const tab = useMemo(() => {
 		if (!tabActionId) {
 			return undefined;

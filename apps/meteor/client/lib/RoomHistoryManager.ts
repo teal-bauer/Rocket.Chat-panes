@@ -29,6 +29,8 @@ const processMessage = async (msg: IMessage & { ignored?: boolean }, { subscript
 	return (await onClientMessageReceived(msg)) || msg;
 };
 
+const messagesViewport = (rid: IRoom['_id']) => `[data-qa-rc-room="${rid}"] .messages-box .wrapper [data-overlayscrollbars-viewport]`;
+
 export async function upsertMessage({ msg, subscription }: { msg: IMessage & { ignored?: boolean }; subscription?: ISubscription }) {
 	Messages.state.store(await processMessage(msg, { subscription }));
 }
@@ -196,7 +198,7 @@ class RoomHistoryManagerClass extends Emitter {
 				hasMore: result.cursor.previous !== null,
 			});
 
-			const wrapper = document.querySelector<HTMLElement>('.messages-box .wrapper [data-overlayscrollbars-viewport]');
+			const wrapper = document.querySelector<HTMLElement>(messagesViewport(rid));
 			if (wrapper) {
 				room.scroll = {
 					scrollHeight: wrapper.scrollHeight,
@@ -239,7 +241,7 @@ class RoomHistoryManagerClass extends Emitter {
 
 	public restoreScroll(rid: IRoom['_id']) {
 		const room = this.getRoom(rid);
-		const wrapper = document.querySelector('.messages-box .wrapper [data-overlayscrollbars-viewport]');
+		const wrapper = document.querySelector(messagesViewport(rid));
 
 		if (room.scroll === undefined) {
 			return;

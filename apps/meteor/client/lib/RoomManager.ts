@@ -156,12 +156,16 @@ export const RoomManager = new (class RoomManager extends Emitter<{
 			return;
 		}
 		this.back(rid);
-		if (!this.rooms.has(rid)) {
-			this.rooms.set(rid, new RoomStore(rid));
-		}
+		this.ensureStore(rid);
 		this.rid = rid;
 		this.emit('opened', this.rid);
 		this.emit('changed', this.rid);
+	}
+
+	ensureStore(rid: IRoom['_id']): void {
+		if (!this.rooms.has(rid)) {
+			this.rooms.set(rid, new RoomStore(rid));
+		}
 	}
 
 	getStore(rid: IRoom['_id']): RoomStore | undefined {
