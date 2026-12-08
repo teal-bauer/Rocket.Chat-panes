@@ -15,7 +15,7 @@ config.resolver.blockList = [...blockListEntries, /\.git\/.*/, ...(inWorktree ? 
 config.resolver.unstable_enablePackageExports = true;
 
 // Expo pins an exact React; the monorepo hoists a different one to the root. Force a single copy.
-const singletons = ['react', 'react-dom', 'react-native', 'scheduler'];
+const singletons = ['react', 'react-dom', 'react-native', 'scheduler', '@tamagui/core', '@tamagui/web'];
 const upstream = config.resolver.resolveRequest;
 const fuselageSrc = path.resolve(__dirname, '../../packages/fuselage/src');
 const gazzodownSrc = path.resolve(__dirname, '../../packages/gazzodown/src');
