@@ -1,9 +1,9 @@
 import { styled, Text, View } from '@tamagui/core';
 
 import type { DividerContract } from './Divider.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
 import { prependClassName } from '../../helpers/prependClassName';
-import type { WebDivRef, WebElementProps, WebHrRef } from '../../types/WebElementProps';
+import { renderTarget } from '../../helpers/renderTarget';
+import type { WebElementProps } from '../../types/WebElementProps';
 
 export type DividerProps = WebElementProps<DividerContract>;
 
@@ -174,7 +174,7 @@ const Divider = (props: DividerProps) => {
 				spacing={(flush && 'flush') || (vertical && (small ? 'vertical-small' : 'vertical')) || 'rule'}
 				stretch={vertical ? height : undefined}
 				className={prependClassName(className, `rcx-box rcx-box--full rcx-divider${modifiers}`)}
-				render={<hr {...ariaAndDataAttributes(props)} ref={props.ref as WebHrRef} id={props.id} title={props.title} />}
+				render={renderTarget('hr', props)}
 			/>
 		);
 	}
@@ -182,7 +182,7 @@ const Divider = (props: DividerProps) => {
 	return (
 		<LabelledFrame
 			className={prependClassName(className, 'rcx-box rcx-box--full rcx-message-divider rcx-divider--labelled')}
-			render={<div {...ariaAndDataAttributes(props)} ref={props.ref as WebDivRef} id={props.id} title={props.title} role='separator' />}
+			render={renderTarget('div', props, { role: 'separator' })}
 		>
 			<BarFrame className='rcx-divider__bar' />
 			<LabelFrame className='rcx-divider__wrapper'>{children}</LabelFrame>
