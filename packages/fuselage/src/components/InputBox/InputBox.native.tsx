@@ -1,4 +1,6 @@
 import fontTokens from '@rocket.chat/fuselage-tokens/dist/font.json';
+import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
+import surfaceTokens from '@rocket.chat/fuselage-tokens/dist/surface.json';
 import { styled, View as TamaguiView } from '@tamagui/core';
 import { isValidElement, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -6,10 +8,11 @@ import { Pressable, TextInput, View } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
 
 import type { InputBoxContract } from './InputBox.contract';
-import { inputBoxBorderColor } from './InputBoxWrapper.frames';
 import { mapPressHandlers } from '../../helpers/mapPressHandlers';
 
 const font = fontTokens.light;
+const stroke = strokeTokens.light;
+const surface = surfaceTokens.light;
 
 export type InputBoxProps = InputBoxContract & {
 	type?: 'text' | 'password' | 'number' | 'email' | 'url' | 'tel' | 'search' | 'textarea';
@@ -84,7 +87,12 @@ function InputBox({
 }: InputBoxProps) {
 	const [focused, setFocused] = useState(false);
 	const multiline = type === 'textarea';
-	const borderColor = inputBoxBorderColor({ error, focused });
+	let borderColor: string = stroke.light;
+	if (error) {
+		borderColor = stroke.error;
+	} else if (focused) {
+		borderColor = stroke.highlight;
+	}
 
 	let opacity = 1;
 	if (invisible) {
@@ -98,7 +106,7 @@ function InputBox({
 			small={!!small}
 			multiline={multiline}
 			borderColor={borderColor}
-			backgroundColor={disabled ? '$rcx-surface-disabled' : '$rcx-surface-light'}
+			backgroundColor={disabled ? surface.disabled : surface.light}
 			opacity={opacity}
 		>
 			{startAddon ? <View style={{ marginRight: 8 }}>{renderAddon(startAddon, disabled)}</View> : null}
