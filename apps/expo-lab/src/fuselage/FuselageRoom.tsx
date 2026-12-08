@@ -410,7 +410,7 @@ export function FuselageRoom({ session, room, onBack }: Props) {
 						<MessageComposerAction icon='plus' />
 					</View>
 					<MessageComposerToolbarSubmit>
-						<Button icon='send' variant='primary' small disabled={!text.trim() || sending} onPress={handleSend} />
+						<Button icon='send' variant='primary' size='small' square disabled={!text.trim() || sending} onPress={handleSend} />
 					</MessageComposerToolbarSubmit>
 				</MessageComposerToolbar>
 			</MessageComposer>
