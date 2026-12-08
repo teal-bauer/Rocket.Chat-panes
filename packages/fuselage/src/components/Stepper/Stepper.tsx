@@ -1,8 +1,8 @@
 import { styled, View } from '@tamagui/web';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react';
 
 import type { StepperContract } from './Stepper.contract';
-import { StepperContext, StepperSegmentContext, type StepperButtonEntry } from './StepperContext';
+import { StepperContext, StepperHolderContext, StepperSegmentContext, type StepperButtonEntry, type StepperHandle } from './StepperContext';
 import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
 import type { WebGroupProps } from '../../types/WebAttributes';
 import { positionOf, SegmentContext, segmentsOf, segmentValue } from '../Button/SegmentContext';
@@ -78,6 +78,16 @@ function Stepper(props: StepperProps) {
 		},
 		[pendingFocus],
 	);
+
+	const registerWithHolder = useContext(StepperHolderContext);
+	const [handle] = useState<StepperHandle>(() => ({
+		focusLast: (options) => {
+			const [last] = [...buttons].filter((button) => !button.disabled).sort((a, b) => b.index - a.index);
+			return last?.focus(options) ?? false;
+		},
+	}));
+
+	useLayoutEffect(() => registerWithHolder(handle), [registerWithHolder, handle]);
 
 	const context = useMemo(
 		() => ({ size, valueId, registerValue, registerButton, handOffFocus, claimFocus }),
