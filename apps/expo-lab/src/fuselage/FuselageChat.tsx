@@ -2,6 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text as RNText, View } from 'react-native';
 
 import { Content } from '../GalleryContent';
+import { FormsContent } from '../GalleryForms';
+import { MarkdownContent } from '../GalleryMarkdown';
+import { UiKitContent } from '../GalleryUiKit';
 import type { RoomItem } from '../api';
 import { LayoutOverlay } from '../layoutDebug';
 import type { Session } from '../session';
@@ -19,8 +22,18 @@ type Props = {
 	onLogout: () => void;
 };
 
+type GalleryTab = 'fuselage' | 'forms' | 'markdown' | 'uikit';
+
+const galleryTabs = [
+	['fuselage', 'Fuselage'],
+	['forms', 'Forms'],
+	['markdown', 'Markdown'],
+	['uikit', 'UiKit'],
+] as const;
+
 export function FuselageChat({ session, room, onSession, onOpen, onBack, onLogout }: Props) {
 	const [gallery, setGallery] = useState(false);
+	const [galleryTab, setGalleryTab] = useState<GalleryTab>('fuselage');
 
 	let screen: ReactNode;
 	if (!session) {
@@ -33,8 +46,20 @@ export function FuselageChat({ session, room, onSession, onOpen, onBack, onLogou
 				<Pressable onPress={() => setGallery(false)} testID='gallery-back'>
 					<RNText style={{ fontSize: 16, paddingBottom: 8 }}>{'< Back'}</RNText>
 				</Pressable>
+				<View style={{ flexDirection: 'row', gap: 12, paddingBottom: 8 }}>
+					{galleryTabs.map(([tab, label]) => (
+						<Pressable key={tab} onPress={() => setGalleryTab(tab)}>
+							<RNText style={{ fontSize: 15, fontWeight: galleryTab === tab ? '700' : '400', color: galleryTab === tab ? '#1d74f5' : '#6c727a' }}>
+								{label}
+							</RNText>
+						</Pressable>
+					))}
+				</View>
 				<ScrollView style={{ flex: 1 }} contentInsetAdjustmentBehavior='never'>
-					<Content />
+					{galleryTab === 'fuselage' && <Content />}
+					{galleryTab === 'forms' && <FormsContent />}
+					{galleryTab === 'markdown' && <MarkdownContent />}
+					{galleryTab === 'uikit' && <UiKitContent />}
 				</ScrollView>
 			</View>
 		);
