@@ -135,7 +135,7 @@ export const wrapperPaintOf = ({ invalid, disabled }: InputValidity) => {
 	return invalid ? ('invalid' as const) : ('default' as const);
 };
 
-export const inputBoxBorderColor = ({ error, focused }: { error?: boolean; focused?: boolean }) => {
+export const inputBoxBorderColor = ({ error, focused }: { error?: string | boolean; focused?: boolean }) => {
 	if (error) return '$rcx-stroke-error';
 	if (focused) return '$rcx-stroke-highlight';
 	return '$rcx-stroke-light';
