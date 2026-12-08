@@ -91,6 +91,6 @@ const generateButton = () => {
 	].join('\n\n');
 };
 
-const targets: Target[] = [{ file: join(import.meta.dirname, '../../src/components/Button/Button.tsx'), generate: generateButton }];
+const targets: Target[] = [{ file: join(import.meta.dirname, '../../src/components/Button/Button.frames.ts'), generate: generateButton }];
 
 export default targets;
