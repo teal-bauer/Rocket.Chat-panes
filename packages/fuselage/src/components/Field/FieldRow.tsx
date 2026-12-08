@@ -19,7 +19,7 @@ const FieldRow = ({ justify, ...props }: FieldRowProps) => {
 			alignItems='center'
 			flexShrink={1}
 			marginBlockStart='x4'
-			marginBlockEnd={2}
+			marginBlockEnd='x4'
 			color='secondary-info'
 			rcx-field__row
 			rcx-field__row--justify-end={justify === 'end'}

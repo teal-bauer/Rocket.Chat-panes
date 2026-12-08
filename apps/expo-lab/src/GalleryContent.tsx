@@ -605,12 +605,12 @@ export function Content() {
 				</CardGrid>
 			</Cell>
 			<Cell name='Stack row / column'>
-				<Stack direction='row' gap={8} align='center'>
+				<Stack direction='row' gap='x8' align='center'>
 					<Badge variant='primary'>A</Badge>
 					<Badge variant='secondary'>B</Badge>
 					<Badge variant='danger'>C</Badge>
 				</Stack>
-				<Stack direction='column' gap={4}>
+				<Stack direction='column' gap='x4'>
 					<Tag>Row 1</Tag>
 					<Tag>Row 2</Tag>
 					<Tag>Row 3</Tag>
