@@ -1,19 +1,15 @@
-import borderTokens from '@rocket.chat/fuselage-tokens/dist/border.json';
 import fontTokens from '@rocket.chat/fuselage-tokens/dist/font.json';
-import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
-import surfaceTokens from '@rocket.chat/fuselage-tokens/dist/surface.json';
+import { styled, View as TamaguiView } from '@tamagui/core';
 import { isValidElement, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
 
 import type { InputBoxContract } from './InputBox.contract';
+import { inputBoxBorderColor } from './InputBoxWrapper.frames';
 import { mapPressHandlers } from '../../helpers/mapPressHandlers';
 
-const stroke = strokeTokens.light;
-const surface = surfaceTokens.light;
 const font = fontTokens.light;
-const { radius } = borderTokens;
 
 export type InputBoxProps = InputBoxContract & {
 	type?: 'text' | 'password' | 'number' | 'email' | 'url' | 'tel' | 'search' | 'textarea';
@@ -34,9 +30,26 @@ const keyboardTypes: Partial<Record<NonNullable<InputBoxProps['type']>, Keyboard
 	tel: 'phone-pad',
 };
 
+const InputBoxFrame = styled(TamaguiView, {
+	flexDirection: 'row',
+	paddingVertical: '$space.x8',
+	paddingHorizontal: 15,
+	borderWidth: 1,
+	borderRadius: '$radius.medium',
+	variants: {
+		small: {
+			true: { minHeight: '$size.x32' },
+			false: { minHeight: '$size.x40' },
+		},
+		multiline: {
+			true: { alignItems: 'flex-start' },
+			false: { alignItems: 'center' },
+		},
+	},
+});
+
 type PressableAddon = { onClick?: () => void; onPress?: () => void };
 
-// The press handlers an addon element carries, such as the eye of a password input, which a non-touch node cannot receive
 const renderAddon = (addon: ReactNode, disabled: boolean | undefined) => {
 	const handlers = isValidElement<PressableAddon>(addon) && !disabled ? mapPressHandlers(addon.props) : {};
 
@@ -71,13 +84,7 @@ function InputBox({
 }: InputBoxProps) {
 	const [focused, setFocused] = useState(false);
 	const multiline = type === 'textarea';
-
-	let borderColor: string = stroke.light;
-	if (error) {
-		borderColor = stroke.error;
-	} else if (focused) {
-		borderColor = stroke.highlight;
-	}
+	const borderColor = inputBoxBorderColor({ error, focused });
 
 	let opacity = 1;
 	if (invisible) {
@@ -87,19 +94,12 @@ function InputBox({
 	}
 
 	return (
-		<View
-			style={{
-				flexDirection: 'row',
-				alignItems: multiline ? 'flex-start' : 'center',
-				minHeight: small ? 32 : 40,
-				paddingVertical: 8,
-				paddingHorizontal: 15,
-				borderWidth: 1,
-				borderRadius: radius.medium,
-				borderColor,
-				backgroundColor: disabled ? surface.disabled : surface.light,
-				opacity,
-			}}
+		<InputBoxFrame
+			small={!!small}
+			multiline={multiline}
+			borderColor={borderColor}
+			backgroundColor={disabled ? '$rcx-surface-disabled' : '$rcx-surface-light'}
+			opacity={opacity}
 		>
 			{startAddon ? <View style={{ marginRight: 8 }}>{renderAddon(startAddon, disabled)}</View> : null}
 			<TextInput
@@ -128,7 +128,7 @@ function InputBox({
 				style={{ flex: 1, padding: 0, fontSize: 14, lineHeight: 20, fontWeight: '500', color: font.titlesLabels }}
 			/>
 			{endAddon ? <View style={{ marginLeft: 8 }}>{renderAddon(endAddon, disabled)}</View> : null}
-		</View>
+		</InputBoxFrame>
 	);
 }
 

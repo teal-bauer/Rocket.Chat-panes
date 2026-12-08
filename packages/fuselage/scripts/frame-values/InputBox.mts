@@ -281,8 +281,8 @@ const generateSkeleton = () => {
 };
 
 export default [
-	{ file: component('InputField.tsx'), generate: generateInput },
-	{ file: component('InputBoxWrapper.tsx'), generate: generateWrapper },
-	{ file: component('InputBoxAddon.tsx'), generate: generateAddon },
-	{ file: component('InputBoxSkeleton.tsx'), generate: generateSkeleton },
+	{ file: component('InputField.frames.ts'), generate: generateInput },
+	{ file: component('InputBoxWrapper.frames.ts'), generate: generateWrapper },
+	{ file: component('InputBoxAddon.frames.ts'), generate: generateAddon },
+	{ file: component('InputBoxSkeleton.frames.ts'), generate: generateSkeleton },
 ] satisfies Target[];
