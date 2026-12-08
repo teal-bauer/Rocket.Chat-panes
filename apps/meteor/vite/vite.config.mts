@@ -184,6 +184,23 @@ const tamaguiPluginsWithRatchet = (options: Parameters<typeof tamaguiPlugin>[0])
 	return plugins;
 };
 
+// In dev mode, uncompiled components fall through to Tamagui's full runtime, which needs
+// createTamagui called before any component renders. The zero-runtime define is stripped
+// so the client environment inherits the top-level "full" default, and Fuselage's config
+// module — which calls createTamagui as a side-effect — is prepended to the entry.
+const tamaguiFullRuntimeInDev = (): Plugin => ({
+	name: 'rocketchat-tamagui-full-runtime-in-dev',
+	apply: 'serve',
+	configResolved(config) {
+		delete (config.environments?.client as any)?.define?.['process.env.TAMAGUI_RUNTIME'];
+	},
+	transform(code, id) {
+		if (id.endsWith('/vite/entry.ts')) {
+			return `import '${join(fuselageRoot, 'src/tamagui.config.ts')}';\n${code}`;
+		}
+	},
+});
+
 // Vite serves component stylesheets as `<style>` tags appended to `<head>` in dev, after the zero stylesheet's link;
 // the built page lists the zero stylesheet last. Moving the link to the end of `<body>` gives dev the same order.
 const zeroStylesheetLastInDev = (): Plugin => ({
@@ -479,6 +496,7 @@ export default defineConfig({
 			outputCSS: './.tamagui/zero/tamagui-zero.css',
 			experimental: { zeroRuntime: true },
 		}),
+		tamaguiFullRuntimeInDev(),
 		zeroStylesheetLastInDev(),
 		zeroStylesheetInBundle(),
 	],
