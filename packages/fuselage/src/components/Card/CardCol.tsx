@@ -1,13 +1,12 @@
 import { styled, View } from '@tamagui/core';
-import type { ReactNode } from 'react';
+import type { AllHTMLAttributes, ReactNode } from 'react';
 
 import { prependClassName } from '../../helpers/prependClassName';
 import { renderTarget } from '../../helpers/renderTarget';
 
 export type CardColProps = {
 	children: ReactNode;
-	className?: string;
-};
+} & AllHTMLAttributes<HTMLElement>;
 
 const CardColFrame = styled(View, {
 	render: 'div',
@@ -16,7 +15,7 @@ const CardColFrame = styled(View, {
 });
 
 const CardCol = (props: CardColProps) => (
-	<CardColFrame className={prependClassName(props.className, 'rcx-card__col')} render={renderTarget('div', props)}>
+	<CardColFrame className={prependClassName(props.className, 'rcx-card__col')} render={renderTarget('div', props as unknown as Record<string, unknown>)}>
 		{props.children}
 	</CardColFrame>
 );

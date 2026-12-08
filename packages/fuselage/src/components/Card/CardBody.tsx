@@ -1,6 +1,7 @@
 import { styled, View } from '@tamagui/core';
 import type { ReactNode } from 'react';
 
+import type { ElementProps } from '../../types/ElementProps';
 import { prependClassName } from '../../helpers/prependClassName';
 import { renderTarget } from '../../helpers/renderTarget';
 
@@ -8,8 +9,7 @@ export type CardBodyProps = {
 	flexDirection?: 'row' | 'column';
 	height?: 'full';
 	children: ReactNode;
-	className?: string;
-};
+} & ElementProps<HTMLDivElement>;
 
 const CardBodyFrame = styled(View, {
 	render: 'div',
@@ -35,7 +35,7 @@ const CardBody = (props: CardBodyProps) => {
 			direction={flexDirection}
 			fullHeight={height === 'full'}
 			className={prependClassName(className, 'rcx-card__body')}
-			render={renderTarget('div', props)}
+			render={renderTarget('div', props as unknown as Record<string, unknown>)}
 		>
 			{children}
 		</CardBodyFrame>

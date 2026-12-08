@@ -1,5 +1,5 @@
 import { styled, View } from '@tamagui/core';
-import type { ReactNode } from 'react';
+import type { AllHTMLAttributes } from 'react';
 
 import { cx, cxx } from '../../helpers/composeClassNames';
 import { renderTarget } from '../../helpers/renderTarget';
@@ -8,9 +8,7 @@ export type CardProps = {
 	horizontal?: boolean;
 	hero?: boolean;
 	clickable?: boolean;
-	children?: ReactNode;
-	className?: string;
-};
+} & Omit<AllHTMLAttributes<HTMLElement>, 'is'>;
 
 const CardFrame = styled(View, {
 	render: 'div',
@@ -60,7 +58,7 @@ const Card = (props: CardProps) => {
 				}),
 				className,
 			)}
-			render={renderTarget('div', props)}
+			render={renderTarget('div', props as unknown as Record<string, unknown>)}
 		>
 			{children}
 		</CardFrame>
