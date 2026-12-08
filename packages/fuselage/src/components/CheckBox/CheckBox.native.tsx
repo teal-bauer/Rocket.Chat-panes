@@ -1,13 +1,20 @@
+import buttonTokens from '@rocket.chat/fuselage-tokens/dist/button.json';
+import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
+import surfaceTokens from '@rocket.chat/fuselage-tokens/dist/surface.json';
 import nameToCharacterMapping from '@rocket.chat/icons';
 import { styled, Text as TamaguiText, View as TamaguiView } from '@tamagui/core';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import type { CheckBoxContract } from './CheckBox.contract';
-import { CheckBoxFakeFrame, checkBoxPalette } from './CheckBox.frames';
+import { CheckBoxFakeFrame } from './CheckBox.frames';
 import type { ChangeEvents } from '../../types/Attributes.contract';
 
 export type CheckBoxProps = CheckBoxContract & ChangeEvents<boolean>;
+
+const button = buttonTokens.light;
+const stroke = strokeTokens.light;
+const surface = surfaceTokens.light;
 
 const IndeterminateBar = styled(TamaguiView, {
 	width: 10,
@@ -18,6 +25,16 @@ const IndeterminateBar = styled(TamaguiView, {
 const CheckIcon = styled(TamaguiText, {
 	fontFamily: 'RocketChat',
 	fontSize: 12,
+});
+
+const checkBoxColors = (active: boolean, disabled: boolean) => ({
+	border: active
+		? disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault
+		: disabled ? stroke.light : stroke.dark,
+	background: active
+		? disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault
+		: disabled ? button.backgroundSecondaryDisabled : surface.light,
+	mark: disabled ? button.fontOnPrimaryDisabled : button.fontOnPrimary,
 });
 
 function CheckBox({
@@ -36,7 +53,7 @@ function CheckBox({
 }: CheckBoxProps) {
 	const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked);
 	const isChecked = checked ?? uncontrolledChecked;
-	const colors = checkBoxPalette(isChecked || indeterminate, disabled);
+	const colors = checkBoxColors(isChecked || indeterminate, disabled);
 
 	return (
 		<Pressable

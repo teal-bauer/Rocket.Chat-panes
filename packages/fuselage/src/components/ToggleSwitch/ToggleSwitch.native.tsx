@@ -1,13 +1,29 @@
+import buttonTokens from '@rocket.chat/fuselage-tokens/dist/button.json';
+import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import type { ToggleSwitchContract } from './ToggleSwitch.contract';
-import { ToggleSwitchThumbFrame, ToggleSwitchTrackFrame, toggleSwitchParts } from './ToggleSwitch.frames';
+import { ToggleSwitchThumbFrame, ToggleSwitchTrackFrame } from './ToggleSwitch.frames';
 import type { ChangeEvents } from '../../types/Attributes.contract';
 
 export type ToggleSwitchProps = ToggleSwitchContract & ChangeEvents<boolean>;
 
-export { toggleSwitchParts } from './ToggleSwitch.frames';
+const button = buttonTokens.light;
+const stroke = strokeTokens.light;
+
+const trackColors = {
+	off: { default: stroke.medium, disabled: button.backgroundSecondaryDisabled },
+	on: { default: button.backgroundPrimaryDefault, disabled: button.backgroundPrimaryDisabled },
+} as const;
+
+const toggleColors = (checked: boolean, disabled: boolean) => {
+	const trackColor = trackColors[checked ? 'on' : 'off'][disabled ? 'disabled' : 'default'];
+	return {
+		track: { backgroundColor: trackColor, borderColor: trackColor, justifyContent: checked ? 'flex-end' : 'flex-start' },
+		thumb: { backgroundColor: disabled && !checked ? button.fontOnSecondaryDisabled : button.fontOnPrimary },
+	} as const;
+};
 
 function ToggleSwitch({
 	checked,
@@ -24,7 +40,7 @@ function ToggleSwitch({
 }: ToggleSwitchProps) {
 	const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked);
 	const isChecked = checked ?? uncontrolledChecked;
-	const { track, thumb } = toggleSwitchParts({ checked: isChecked, disabled });
+	const { track, thumb } = toggleColors(isChecked, disabled);
 
 	return (
 		<Pressable
