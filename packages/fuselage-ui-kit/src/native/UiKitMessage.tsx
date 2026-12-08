@@ -6,7 +6,7 @@ import { Unsupported } from './Unsupported';
 import { CardBlock, InfoCardBlock } from './blocks/card';
 import { CarouselBlock } from './blocks/carousel';
 import { ContainerBlock } from './blocks/container';
-import { ContextActionsBlock } from './blocks/contextActions';
+import WebContextActionsBlock from '../blocks/ContextActionsBlock';
 import { CheckboxElement, LinearScaleElement, OverflowElement, RadioButtonElement, ToggleSwitchElement } from './blocks/controls';
 import { DataTableBlock } from './blocks/dataTable';
 import { DataVisualizationBlock } from './blocks/dataVisualization';
@@ -307,7 +307,9 @@ export class NativeSurfaceRenderer extends UiKit.SurfaceRenderer<ReactElement> {
 	}
 
 	context_actions(block: UiKit.ContextActionsBlock, context: UiKit.BlockContext, index: number) {
-		return context === UiKit.BlockContext.BLOCK ? <ContextActionsBlock key={index} block={block} renderer={this} /> : null;
+		return context === UiKit.BlockContext.BLOCK ? (
+			<WebContextActionsBlock key={index} block={block} context={context} index={index} surfaceRenderer={this} />
+		) : null;
 	}
 
 	layout(block: UiKit.LayoutGridBlock, context: UiKit.BlockContext, index: number) {
