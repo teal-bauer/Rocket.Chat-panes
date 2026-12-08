@@ -1,9 +1,25 @@
-import type { HTMLAttributes } from 'react';
+import { styled, View } from '@tamagui/core';
+import type { ReactNode } from 'react';
 
-import { cx } from '../../helpers/composeClassNames';
+import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 
-export type CardControlsProps = HTMLAttributes<HTMLDivElement>;
+export type CardControlsProps = {
+	children?: ReactNode;
+	className?: string;
+};
 
-const CardControls = ({ className, ...props }: CardControlsProps) => <div {...props} className={cx('rcx-card__controls', className)} />;
+const CardControlsFrame = styled(View, {
+	render: 'div',
+	flexDirection: 'row',
+	alignItems: 'center',
+	gap: '$space.x8',
+});
+
+const CardControls = (props: CardControlsProps) => (
+	<CardControlsFrame className={prependClassName(props.className, 'rcx-card__controls')} render={renderTarget('div', props)}>
+		{props.children}
+	</CardControlsFrame>
+);
 
 export default CardControls;

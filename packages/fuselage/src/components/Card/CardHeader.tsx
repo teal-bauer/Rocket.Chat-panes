@@ -1,15 +1,25 @@
-import type { AllHTMLAttributes, ReactNode } from 'react';
+import { styled, View } from '@tamagui/core';
+import type { ReactNode } from 'react';
 
-import { cx } from '../../helpers/composeClassNames';
+import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 
 export type CardHeaderProps = {
 	children: ReactNode;
-} & AllHTMLAttributes<HTMLElement>;
+	className?: string;
+};
 
-const CardHeader = ({ children, className, ...props }: CardHeaderProps) => (
-	<div {...props} className={cx('rcx-card__header', className)}>
-		{children}
-	</div>
+const CardHeaderFrame = styled(View, {
+	render: 'div',
+	flexDirection: 'row',
+	alignItems: 'center',
+	gap: '$space.x8',
+});
+
+const CardHeader = (props: CardHeaderProps) => (
+	<CardHeaderFrame className={prependClassName(props.className, 'rcx-card__header')} render={renderTarget('div', props)}>
+		{props.children}
+	</CardHeaderFrame>
 );
 
 export default CardHeader;

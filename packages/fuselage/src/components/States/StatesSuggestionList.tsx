@@ -1,10 +1,8 @@
 import { styled, View } from '@tamagui/core';
 
 import type { StatesPartContract } from './States.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebInteractiveListProps } from '../../types/WebAttributes';
 import { PressTarget } from '../PressTarget';
 
@@ -41,18 +39,7 @@ const StatesSuggestionList = (props: StatesSuggestionListProps) => (
 	<PressTarget press={props}>
 		<StatesSuggestionListFrame
 			className={prependClassName(props.className, 'rcx-states__list')}
-			render={
-				<ul
-					{...ariaAndDataAttributes(props)}
-					{...pickWebInteractionHandlers(props)}
-					{...pickWebPressHandlers(props)}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-					tabIndex={props.tabIndex}
-				/>
-			}
+			render={renderTarget('ul', props)}
 		>
 			{props.children}
 		</StatesSuggestionListFrame>

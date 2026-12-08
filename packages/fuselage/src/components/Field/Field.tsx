@@ -2,10 +2,8 @@ import { styled, View } from '@tamagui/core';
 import { createContext } from 'react';
 
 import type { FieldContract } from './Field.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebDivProps } from '../../types/WebElementAttributes';
 
 export const FieldContext = createContext(false);
@@ -38,17 +36,7 @@ function Field(props: FieldProps) {
 		<FieldContext.Provider value={true}>
 			<FieldFrame
 				className={prependClassName(props.className, 'rcx-box rcx-box--full rcx-field')}
-				render={
-					<div
-						{...ariaAndDataAttributes(props)}
-						{...pickWebInteractionHandlers(props)}
-						{...pickWebPressHandlers(props)}
-						ref={props.ref}
-						id={props.id}
-						title={props.title}
-						role={props.role}
-					/>
-				}
+				render={renderTarget('div', props)}
 			>
 				{props.children}
 			</FieldFrame>

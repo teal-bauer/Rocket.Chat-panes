@@ -1,7 +1,7 @@
 import { styled, View } from '@tamagui/core';
 
 import type { ButtonGroupContract } from './ButtonGroup.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebGroupProps } from '../../types/WebAttributes';
 
 export type ButtonGroupProps = WebGroupProps<ButtonGroupContract>;
@@ -82,20 +82,12 @@ function ButtonGroup(props: ButtonGroupProps) {
 			flow={flow}
 			justify={align}
 			className={classes}
-			render={
-				// oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the consumer listens on the group; its buttons take the keyboard
-				<div
-					{...ariaAndDataAttributes(props)}
-					role={props.role ?? 'group'}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					onClick={props.onClick}
-					onKeyDownCapture={props.onKeyDownCapture}
-					onFocusCapture={props.onFocusCapture}
-					onBlurCapture={props.onBlurCapture}
-				/>
-			}
+			render={renderTarget('div', props, {
+				role: props.role ?? 'group',
+				onKeyDownCapture: props.onKeyDownCapture,
+				onFocusCapture: props.onFocusCapture,
+				onBlurCapture: props.onBlurCapture,
+			})}
 		>
 			{children}
 		</ButtonGroupFrame>

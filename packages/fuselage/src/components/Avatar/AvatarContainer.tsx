@@ -3,10 +3,8 @@ import { useContext } from 'react';
 
 import type { AvatarContainerContract } from './AvatarContainer.contract';
 import { AvatarStackContext } from './AvatarStackContext';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebFigureProps } from '../../types/WebTriggerProps';
 import { PressTarget } from '../PressTarget';
 
@@ -115,17 +113,7 @@ const AvatarContainer = (props: AvatarContainerProps) => {
 				stacked={stacked}
 				interactive={Boolean(props.onPress || props.onClick)}
 				className={prependClassName(className, `rcx-box rcx-box--full rcx-avatar rcx-avatar--${size}`)}
-				render={
-					<figure
-						{...ariaAndDataAttributes(props)}
-						{...pickWebPressHandlers(props)}
-						{...pickWebInteractionHandlers(props)}
-						ref={props.ref}
-						id={props.id}
-						role={props.role}
-						title={props.title}
-					/>
-				}
+				render={renderTarget('figure', props)}
 			>
 				{children}
 			</AvatarContainerFrame>

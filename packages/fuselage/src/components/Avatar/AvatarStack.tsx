@@ -3,9 +3,8 @@ import flattenChildren from 'react-keyed-flatten-children';
 
 import type { AvatarStackContract } from './AvatarStack.contract';
 import { AvatarStackContext } from './AvatarStackContext';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebPressableDivProps } from '../../types/WebTriggerProps';
 
 export type AvatarStackProps = WebPressableDivProps<AvatarStackContract>;
@@ -34,16 +33,7 @@ const AvatarStack = (props: AvatarStackProps) => (
 	<AvatarStackContext.Provider value>
 		<AvatarStackFrame
 			className={prependClassName(props.className, 'rcx-avatar-stack')}
-			render={
-				<div
-					{...ariaAndDataAttributes(props)}
-					{...pickWebPressHandlers(props)}
-					ref={props.ref}
-					id={props.id}
-					role={props.role}
-					title={props.title}
-				/>
-			}
+			render={renderTarget('div', props)}
 		>
 			{flattenChildren(props.children).reverse()}
 		</AvatarStackFrame>

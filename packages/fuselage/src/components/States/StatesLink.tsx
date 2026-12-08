@@ -1,10 +1,8 @@
 import { styled, Text } from '@tamagui/core';
 
 import type { StatesPartContract } from './States.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebAnchorProps } from '../../types/WebElementAttributes';
 import { PressTarget } from '../PressTarget';
 
@@ -32,22 +30,12 @@ const StatesLink = (props: StatesLinkProps) => (
 	<PressTarget press={props} text>
 		<StatesLinkFrame
 			className={prependClassName(props.className, 'rcx-box rcx-box--full rcx-states__link')}
-			render={
-				<a
-					{...ariaAndDataAttributes(props)}
-					{...pickWebInteractionHandlers(props)}
-					{...pickWebPressHandlers(props)}
-					href={props.href}
-					target={props.target}
-					rel={props.rel}
-					download={props.download}
-					tabIndex={props.tabIndex}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-				/>
-			}
+			render={renderTarget('a', props, {
+				href: props.href,
+				target: props.target,
+				rel: props.rel,
+				download: props.download,
+			})}
 		>
 			{props.children}
 		</StatesLinkFrame>

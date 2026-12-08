@@ -1,10 +1,8 @@
 import { styled, View } from '@tamagui/core';
 
 import type { StatesPartContract } from './States.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebInteractiveDivProps } from '../../types/WebAttributes';
 import { PressTarget } from '../PressTarget';
 
@@ -34,18 +32,7 @@ const States = (props: StatesProps) => (
 	<PressTarget press={props}>
 		<StatesFrame
 			className={prependClassName(props.className, 'rcx-states')}
-			render={
-				<div
-					{...ariaAndDataAttributes(props)}
-					{...pickWebInteractionHandlers(props)}
-					{...pickWebPressHandlers(props)}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-					tabIndex={props.tabIndex}
-				/>
-			}
+			render={renderTarget('div', props)}
 		>
 			{props.children}
 		</StatesFrame>

@@ -1,10 +1,8 @@
-import { styled, Text } from '@tamagui/core';
+import { styled, Text, View } from '@tamagui/core';
 
 import type { StatesPartContract } from './States.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebInteractiveListItemProps } from '../../types/WebAttributes';
 
 export type StatesSuggestionListItemProps = WebInteractiveListItemProps<StatesPartContract>;
@@ -20,6 +18,8 @@ const statesSuggestionListItemFrame = {
 
 // end of generated
 
+const StatesSuggestionListItemContainer = styled(View, { render: 'li' });
+
 const StatesSuggestionListItemFrame = styled(Text, { render: 'span', ...statesSuggestionListItemFrame });
 
 /**
@@ -27,21 +27,14 @@ const StatesSuggestionListItemFrame = styled(Text, { render: 'span', ...statesSu
  * that sits closer to the bullet.
  */
 const StatesSuggestionListItem = (props: StatesSuggestionListItemProps) => (
-	<li
-		{...ariaAndDataAttributes(props)}
-		{...pickWebInteractionHandlers(props)}
-		{...pickWebPressHandlers(props)}
-		ref={props.ref}
-		id={props.id}
-		title={props.title}
-		role={props.role}
-		tabIndex={props.tabIndex}
+	<StatesSuggestionListItemContainer
 		className={prependClassName(props.className, 'rcx-states__list-item')}
+		render={renderTarget('li', props)}
 	>
-		<StatesSuggestionListItemFrame className='rcx-states__list-item-wrapper' render={<span />}>
+		<StatesSuggestionListItemFrame className='rcx-states__list-item-wrapper' render={renderTarget('span', {})}>
 			{props.children}
 		</StatesSuggestionListItemFrame>
-	</li>
+	</StatesSuggestionListItemContainer>
 );
 
 export default StatesSuggestionListItem;

@@ -2,11 +2,9 @@ import { styled, Text } from '@tamagui/core';
 import { createContext, useContext } from 'react';
 
 import type { LabelContract } from './Label.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
-import type { WebLabelProps, WebLabelRef, WebLegendRef } from '../../types/WebElementAttributes';
+import { renderTarget } from '../../helpers/renderTarget';
+import type { WebLabelProps } from '../../types/WebElementAttributes';
 
 /** Whether a label is already above, which makes the next one a `span`. */
 export const LabelContext = createContext(false);
@@ -105,17 +103,7 @@ function LabelBase(props: LabelBaseProps) {
 					look={disabled ? 'disabled' : 'enabled'}
 					field={Boolean(field)}
 					className={classes}
-					render={
-						<legend
-							{...ariaAndDataAttributes(props)}
-							{...pickWebInteractionHandlers(props)}
-							{...pickWebPressHandlers(props)}
-							ref={props.ref as WebLegendRef}
-							id={props.id}
-							title={props.title}
-							role={props.role}
-						/>
-					}
+					render={renderTarget('legend', props)}
 				>
 					{content}
 				</LabelFrame>
@@ -125,17 +113,7 @@ function LabelBase(props: LabelBaseProps) {
 					look={disabled ? 'disabled' : 'enabled'}
 					field={Boolean(field)}
 					className={classes}
-					render={
-						<span
-							{...ariaAndDataAttributes(props)}
-							{...pickWebInteractionHandlers(props)}
-							{...pickWebPressHandlers(props)}
-							ref={props.ref}
-							id={props.id}
-							title={props.title}
-							role={props.role}
-						/>
-					}
+					render={renderTarget('span', props)}
 				>
 					{content}
 				</LabelFrame>
@@ -145,18 +123,7 @@ function LabelBase(props: LabelBaseProps) {
 					look={disabled ? 'disabled' : 'enabled'}
 					field={Boolean(field)}
 					className={classes}
-					render={
-						<label
-							{...ariaAndDataAttributes(props)}
-							{...pickWebInteractionHandlers(props)}
-							{...pickWebPressHandlers(props)}
-							htmlFor={props.htmlFor}
-							ref={props.ref as WebLabelRef}
-							id={props.id}
-							title={props.title}
-							role={props.role}
-						/>
-					}
+					render={renderTarget('label', props, { htmlFor: props.htmlFor })}
 				>
 					{content}
 				</LabelFrame>

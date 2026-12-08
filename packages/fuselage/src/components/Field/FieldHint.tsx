@@ -3,10 +3,8 @@ import { styled, Text } from '@tamagui/core';
 import { FieldContext } from './Field';
 import type { FieldTextContract } from './Field.contract';
 import WithErrorWrapper from '../../helpers/WithErrorWrapper';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebSpanProps } from '../../types/WebElementAttributes';
 
 export type FieldHintProps = WebSpanProps<FieldTextContract> & {
@@ -43,18 +41,7 @@ const FieldHint = (props: FieldHintProps) => {
 	const component = (
 		<FieldHintFrame
 			className={prependClassName(props.className, 'rcx-box rcx-box--full rcx-field__hint')}
-			render={
-				<span
-					{...ariaAndDataAttributes(props)}
-					{...pickWebInteractionHandlers(props)}
-					{...pickWebPressHandlers(props)}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-					dangerouslySetInnerHTML={props.dangerouslySetInnerHTML}
-				/>
-			}
+			render={renderTarget('span', props, { dangerouslySetInnerHTML: props.dangerouslySetInnerHTML })}
 		>
 			{props.children}
 		</FieldHintFrame>

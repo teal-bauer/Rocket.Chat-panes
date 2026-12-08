@@ -1,8 +1,8 @@
 import { styled, Text } from '@tamagui/core';
 
 import type { StatesIconContract } from './States.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { IconProps } from '../Icon';
 import { iconCharacter, iconClassName } from '../Icon/iconGlyph';
 
@@ -169,19 +169,9 @@ function StatesIcon(props: StatesIconProps) {
 				className,
 				`${iconClassName(name)} rcx-states__icon${variation ? ` rcx-states__icon--${variation}` : ''}`,
 			)}
-			render={
-				<i
-					aria-hidden='true'
-					{...ariaAndDataAttributes(props)}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-					onClick={props.onClick}
-					onKeyDown={props.onKeyDown}
-					onMouseEnter={props.onMouseEnter}
-				/>
-			}
+			render={renderTarget('i', props, {
+				'aria-hidden': 'true',
+			})}
 		>
 			{iconCharacter(name)}
 		</StatesIconFrame>

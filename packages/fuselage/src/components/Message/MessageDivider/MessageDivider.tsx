@@ -1,10 +1,8 @@
 import { styled, Text, View } from '@tamagui/core';
 
 import type { MessageDividerContract } from './MessageDivider.contract';
-import { ariaAndDataAttributes } from '../../../helpers/ariaAndDataAttributes';
 import { cx } from '../../../helpers/composeClassNames';
-import { pickWebInteractionHandlers } from '../../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../../helpers/pickWebPressHandlers';
+import { renderTarget } from '../../../helpers/renderTarget';
 import type { WebInteractiveDivProps } from '../../../types/WebAttributes';
 import { PressTarget } from '../../PressTarget';
 
@@ -75,18 +73,7 @@ const MessageDivider = (props: MessageDividerProps) => {
 		<PressTarget press={props}>
 			<DividerFrame
 				className={cx('rcx-message-divider', !!unreadLabel && 'rcx-message-divider--unread', className)}
-				render={
-					<div
-						{...ariaAndDataAttributes(props)}
-						{...pickWebInteractionHandlers(props)}
-						{...pickWebPressHandlers(props)}
-						ref={props.ref}
-						id={props.id}
-						title={props.title}
-						role={props.role ?? 'separator'}
-						tabIndex={props.tabIndex}
-					/>
-				}
+				render={renderTarget('div', props, { role: props.role ?? 'separator' })}
 			>
 				{children && (
 					<>

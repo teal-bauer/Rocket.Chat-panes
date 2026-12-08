@@ -1,10 +1,8 @@
 import { styled, Text } from '@tamagui/core';
 
 import type { StatesPartContract } from './States.contract';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebInteractiveHeadingProps } from '../../types/WebAttributes';
 import { PressTarget } from '../PressTarget';
 
@@ -35,19 +33,7 @@ const StatesTitle = (props: StatesTitleProps) => (
 	<PressTarget press={props} text>
 		<StatesTitleFrame
 			className={prependClassName(props.className, 'rcx-states__title')}
-			render={
-				// oxlint-disable-next-line jsx-a11y/heading-has-content -- the frame renders the consumer's title inside it
-				<h3
-					{...ariaAndDataAttributes(props)}
-					{...pickWebInteractionHandlers(props)}
-					{...pickWebPressHandlers(props)}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-					tabIndex={props.tabIndex}
-				/>
-			}
+			render={renderTarget('h3', props)}
 		>
 			{props.children}
 		</StatesTitleFrame>

@@ -3,10 +3,8 @@ import { styled, Text } from '@tamagui/core';
 import { FieldContext } from './Field';
 import type { FieldLinkContract } from './Field.contract';
 import WithErrorWrapper from '../../helpers/WithErrorWrapper';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebAnchorProps } from '../../types/WebElementAttributes';
 
 export type FieldLinkProps = WebAnchorProps<FieldLinkContract>;
@@ -40,21 +38,7 @@ const FieldLink = (props: FieldLinkProps) => {
 	const component = (
 		<FieldLinkFrame
 			className={prependClassName(props.className, 'rcx-box rcx-box--full rcx-field__link')}
-			render={
-				<a
-					{...ariaAndDataAttributes(props)}
-					{...pickWebInteractionHandlers(props)}
-					{...pickWebPressHandlers(props)}
-					href={props.href}
-					target={props.target}
-					rel={props.rel}
-					download={props.download}
-					ref={props.ref}
-					id={props.id}
-					title={props.title}
-					role={props.role}
-				/>
-			}
+			render={renderTarget('a', props, { href: props.href, target: props.target, rel: props.rel, download: props.download })}
 		>
 			{props.children}
 		</FieldLinkFrame>
