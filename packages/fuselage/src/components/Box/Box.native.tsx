@@ -61,13 +61,13 @@ const strokeColorMap: Record<string, string> = {
 	'error': stroke.error,
 };
 
-function parseSpacing(value: string | number | undefined): number | undefined {
+function parseSpacing(value: string | number | undefined): number | string | undefined {
 	if (value === undefined || value === null) return undefined;
 	if (typeof value === 'number') return value;
 	const match = value.match(/^x(\d+)$/);
 	if (match) return parseInt(match[1], 10);
 	if (value === 'none') return 0;
-	if (value.endsWith('%')) return value as unknown as number;
+	if (value.endsWith('%')) return value;
 	const num = Number(value);
 	return isNaN(num) ? undefined : num;
 }
@@ -140,9 +140,6 @@ function resolveRadius(value: string | number | undefined): number | undefined {
 
 function buildViewStyle(props: BoxProps): ViewStyle {
 	const s: ViewStyle = {};
-	// CSS display:flex defaults to flex-direction:row; RN defaults to column.
-	// Match CSS behavior when display='flex' is explicit and flexDirection is not.
-	if (props.display === 'flex' && !props.flexDirection) s.flexDirection = 'row';
 	if (props.flexDirection) s.flexDirection = props.flexDirection;
 	if (props.flexWrap) s.flexWrap = props.flexWrap;
 	if (props.flexGrow !== undefined) s.flexGrow = props.flexGrow;
@@ -212,7 +209,8 @@ function buildViewStyle(props: BoxProps): ViewStyle {
 		s.backgroundColor = backgroundColorMap[props.backgroundColor] ?? props.backgroundColor;
 	}
 	if (props.borderWidth !== undefined) {
-		s.borderWidth = props.borderWidth === 'none' ? 0 : (parseSpacing(props.borderWidth) ?? 0);
+		const bw = props.borderWidth === 'none' ? 0 : parseSpacing(props.borderWidth);
+		if (typeof bw === 'number') s.borderWidth = bw;
 	}
 	if (props.borderColor) {
 		s.borderColor = strokeColorMap[props.borderColor] ?? props.borderColor;
@@ -242,7 +240,8 @@ function buildTextStyle(fontScale: string | undefined, color: string | undefined
 }
 
 function Box({ is, children, fontScale, color, display, withTruncatedText, onClick, onPress, disabled, style, ...rest }: BoxProps) {
-	if (display === 'none') return null;
+	const hidden = display === 'none';
+	const hiddenStyle = hidden ? ({ display: 'none' } as const) : undefined;
 
 	const tag = typeof is === 'string' ? is : undefined;
 	const isInline = tag !== undefined && textElements.has(tag);
@@ -267,7 +266,7 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, onCli
 			return (
 				<Image
 					source={{ uri: src }}
-					style={[{ width: imgWidth ?? undefined, height: imgHeight ?? undefined }, style as any]}
+					style={[{ width: imgWidth ?? undefined, height: imgHeight ?? undefined }, hiddenStyle, style as any]}
 					resizeMode='contain'
 					accessibilityLabel={rest.alt as string | undefined}
 				/>
@@ -281,7 +280,7 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, onCli
 		const restFontSize = rest.fontSize;
 		if (restFontSize !== undefined) {
 			const parsed = parseSpacing(restFontSize as string | number);
-			if (parsed) {
+			if (typeof parsed === 'number') {
 				textStyle.fontSize = parsed;
 				textStyle.lineHeight = parsed;
 			}
@@ -294,7 +293,7 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, onCli
 		}
 		const textElement = (
 			<Text
-				style={[textStyle, style as TextStyle]}
+				style={[textStyle, hiddenStyle, style as TextStyle]}
 				numberOfLines={withTruncatedText ? 1 : undefined}
 				accessibilityRole={isHeader ? 'header' : undefined}
 			>
@@ -327,7 +326,7 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, onCli
 				multiline={tag === 'textarea'}
 				editable={!disabled}
 				placeholderTextColor={colorMap.hint}
-				style={[inputDefaults, inputViewStyle as TextStyle, inputTextStyle, style as TextStyle]}
+				style={[inputDefaults, inputViewStyle as TextStyle, inputTextStyle, hiddenStyle, style as TextStyle]}
 				{...(rest as Record<string, unknown>)}
 			/>
 		);
@@ -350,13 +349,13 @@ function Box({ is, children, fontScale, color, display, withTruncatedText, onCli
 
 	if (handler) {
 		return (
-			<Pressable onPress={handler} disabled={disabled} style={[viewStyle, style as ViewStyle]}>
+			<Pressable onPress={handler} disabled={disabled} style={[viewStyle, hiddenStyle, style as ViewStyle]}>
 				{content}
 			</Pressable>
 		);
 	}
 
-	return <View style={[viewStyle, style as ViewStyle]}>{content}</View>;
+	return <View style={[viewStyle, hiddenStyle, style as ViewStyle]}>{content}</View>;
 }
 
 export default Box;
