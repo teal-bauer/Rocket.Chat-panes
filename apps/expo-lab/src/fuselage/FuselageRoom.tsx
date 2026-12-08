@@ -26,6 +26,7 @@ import {
 	ThreadMessageContainer,
 	ThreadMessageIconThread,
 	ThreadMessageOrigin,
+	AudioPlayer,
 } from '@rocket.chat/fuselage';
 import { UiKitMessage } from '@rocket.chat/fuselage-ui-kit';
 import { Markup } from '@rocket.chat/gazzodown';
@@ -152,17 +153,8 @@ function AttachmentRow({ attachments, serverUrl }: { attachments: NonNullable<Ch
 					);
 				}
 				if (typeof att.audio_url === 'string') {
-					return (
-						<View
-							key={i}
-							style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: 10, borderRadius: 4, backgroundColor: '#F2F3F5' }}
-						>
-							<Icon name='mic' size='x20' />
-							<RNText style={{ fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
-								{'title' in attachment && attachment.title ? attachment.title : 'Audio message'}
-							</RNText>
-						</View>
-					);
+					const audioUrl = att.audio_url.startsWith('http') ? att.audio_url : `${serverUrl}${att.audio_url}`;
+					return <AudioPlayer key={i} src={audioUrl} />;
 				}
 				return (
 					<View

@@ -77,7 +77,7 @@ function Button({
 			accessibilityRole='button'
 			disabled={unavailable}
 			onPress={onPress ?? onClick}
-			style={{
+			style={({ pressed }) => ({
 				height: sz.h,
 				paddingHorizontal: sz.px,
 				paddingVertical: sz.py,
@@ -90,8 +90,8 @@ function Button({
 				flexDirection: 'row',
 				gap: hasChildren && icon ? 4 : 0,
 				flexShrink: 1,
-				opacity: unavailable ? 0.5 : 1,
-			}}
+				opacity: unavailable ? 0.5 : pressed ? 0.7 : 1,
+			})}
 		>
 			{loading && <ActivityIndicator size='small' color={paint.fg} style={{ marginRight: 4 }} />}
 			{icon && typeof icon === 'string' && <Icon name={icon} size={iconSize} style={{ color: paint.fg }} />}
