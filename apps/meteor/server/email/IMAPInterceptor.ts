@@ -29,19 +29,19 @@ export class IMAPInterceptor extends EventEmitter<{ email: [ParsedMail] }> {
 
 	private retries = 0;
 
-	private inboxId: string;
+	private inboxId?: string;
 
-	constructor(
-		imapConfig: IMAP.Config,
-		private options: IMAPOptions = {
+	private options: IMAPOptions;
+
+	constructor(imapConfig: IMAP.Config, options: Partial<IMAPOptions> = {}, id?: string) {
+		super();
+		this.options = {
 			deleteAfterRead: false,
 			filter: ['UNSEEN'],
 			markSeen: true,
 			maxRetries: 10,
-		},
-		id: string,
-	) {
-		super();
+			...options,
+		};
 
 		this.config = imapConfig;
 
@@ -228,6 +228,7 @@ export class IMAPInterceptor extends EventEmitter<{ email: [ParsedMail] }> {
 
 		// Again, if there's 2 inboxes with the same email, this will prevent looping over the already disabled one
 		// Active filter is just in case :)
+		if (!this.inboxId) return;
 		const value = await EmailInbox.setDisabledById(this.inboxId);
 
 		if (value) {
