@@ -521,7 +521,7 @@ const generateItemGroupTitle = () => {
 };
 
 export default [
-	{ file: component('Item.tsx'), generate: generateItem },
+	{ file: component('Item.frames.ts'), generate: generateItem },
 	{ file: component('ItemActions.tsx'), generate: generateItemActions },
 	{ file: component('ItemContent.tsx'), generate: generateItemContent },
 	{ file: component('ItemDescription.tsx'), generate: generateItemDescription },
