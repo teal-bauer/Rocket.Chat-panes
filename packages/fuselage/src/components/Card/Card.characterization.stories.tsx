@@ -40,14 +40,22 @@ const cardHandlers = handlersOf();
 export const Forwarding: Story = {
 	render: () => (
 		<Card {...forwarded('card')} {...cardHandlers}>
-			<CardHeader {...forwarded('header')}>Header</CardHeader>
+			<CardHeader {...forwarded('header')}>
+				<span>Header</span>
+			</CardHeader>
 			<CardTitle {...forwarded('title')}>Title</CardTitle>
 			<CardBody ref={bodyRef} {...forwarded('body')}>
 				Body
 			</CardBody>
-			<CardRow {...forwarded('row')}>Row</CardRow>
-			<CardCol {...forwarded('col')}>Col</CardCol>
-			<CardControls {...forwarded('controls')}>Controls</CardControls>
+			<CardRow {...forwarded('row')}>
+				<span>Row</span>
+			</CardRow>
+			<CardCol {...forwarded('col')}>
+				<span>Col</span>
+			</CardCol>
+			<CardControls {...forwarded('controls')}>
+				<span>Controls</span>
+			</CardControls>
 		</Card>
 	),
 	play: async ({ canvasElement }) => {
@@ -67,7 +75,7 @@ export const Forwarding: Story = {
 export const Clickable: Story = {
 	render: () => (
 		<Card clickable role='button' tabIndex={0} onClick={cardHandlers.onClick} onKeyDown={cardHandlers.onKeyDown}>
-			Press
+			<span>Press</span>
 		</Card>
 	),
 	play: async ({ canvasElement }) => {
@@ -112,7 +120,9 @@ const everyVariation = (
 				</CardControls>
 			</CardHeader>
 			<CardBody>Body</CardBody>
-			<CardRow>Row</CardRow>
+			<CardRow>
+				<span>Row</span>
+			</CardRow>
 		</Card>
 		<Card horizontal>
 			<CardCol>
@@ -120,10 +130,14 @@ const everyVariation = (
 				<CardBody>Column body</CardBody>
 			</CardCol>
 		</Card>
-		<Card hero>Hero</Card>
-		<Card clickable>Clickable</Card>
+		<Card hero>
+			<span>Hero</span>
+		</Card>
+		<Card clickable>
+			<span>Clickable</span>
+		</Card>
 		<Card horizontal hero clickable>
-			All
+			<span>All</span>
 		</Card>
 	</>
 );
@@ -152,19 +166,19 @@ export const ClassContract: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(classContract(canvasElement)).toBe(
 			[
-				'root > div[0]: rcx-box rcx-box--full rcx-card rcx-card__vertical',
+				'root > div[0]: rcx-card rcx-card--vertical',
 				'root > div[0] > div[0]: rcx-card__header',
 				'root > div[0] > div[0] > h4: rcx-box rcx-box--full rcx-card__title',
 				'root > div[0] > div[0] > div: rcx-card__controls',
-				'root > div[0] > div[1]: rcx-box rcx-box--full rcx-card__body',
+				'root > div[0] > div[1]: rcx-card__body',
 				'root > div[0] > div[2]: rcx-card__row',
-				'root > div[1]: rcx-box rcx-box--full rcx-card rcx-card__horizontal',
+				'root > div[1]: rcx-card rcx-card--horizontal',
 				'root > div[1] > div: rcx-card__col',
 				'root > div[1] > div > h5: rcx-box rcx-box--full rcx-card__title',
-				'root > div[1] > div > div: rcx-box rcx-box--full rcx-card__body',
-				'root > div[2]: rcx-box rcx-box--full rcx-card rcx-card__hero rcx-card__vertical',
-				'root > div[3]: rcx-box rcx-box--full rcx-card rcx-card__clickable rcx-card__vertical',
-				'root > div[4]: rcx-box rcx-box--full rcx-card rcx-card__clickable rcx-card__hero rcx-card__horizontal',
+				'root > div[1] > div > div: rcx-card__body',
+				'root > div[2]: rcx-card rcx-card--hero rcx-card--vertical',
+				'root > div[3]: rcx-card rcx-card--clickable rcx-card--vertical',
+				'root > div[4]: rcx-card rcx-card--clickable rcx-card--hero rcx-card--horizontal',
 			].join('\n'),
 		);
 	},
@@ -174,16 +188,20 @@ export const Layouts: Story = {
 	render: () => (
 		<div style={{ width: 400 }}>
 			<Card id='vertical'>
-				<CardCol id='vertical-col'>Col</CardCol>
+				<CardCol id='vertical-col'>
+					<span>Col</span>
+				</CardCol>
 			</Card>
 			<Card id='horizontal' horizontal>
-				<CardCol id='horizontal-col'>Col</CardCol>
+				<CardCol id='horizontal-col'>
+					<span>Col</span>
+				</CardCol>
 			</Card>
 			<Card id='hero' hero>
-				Hero
+				<span>Hero</span>
 			</Card>
 			<Card id='horizontal-hero' horizontal hero>
-				Hero
+				<span>Hero</span>
 			</Card>
 		</div>
 	),
@@ -214,10 +232,16 @@ export const Layouts: Story = {
 export const Parts: Story = {
 	render: () => (
 		<Card>
-			<CardHeader id='header'>H</CardHeader>
+			<CardHeader id='header'>
+				<span>H</span>
+			</CardHeader>
 			<CardTitle id='title'>T</CardTitle>
-			<CardControls id='controls'>C</CardControls>
-			<CardRow id='row'>R</CardRow>
+			<CardControls id='controls'>
+				<span>C</span>
+			</CardControls>
+			<CardRow id='row'>
+				<span>R</span>
+			</CardRow>
 			<CardBody id='body'>B</CardBody>
 		</Card>
 	),
@@ -273,9 +297,11 @@ export const ClickableStates: Story = {
 	render: () => (
 		<>
 			<Card id='clickable' clickable tabIndex={0}>
-				Clickable
+				<span>Clickable</span>
 			</Card>
-			<Card id='plain'>Plain</Card>
+			<Card id='plain'>
+				<span>Plain</span>
+			</Card>
 		</>
 	),
 	play: async ({ canvasElement }) => {
