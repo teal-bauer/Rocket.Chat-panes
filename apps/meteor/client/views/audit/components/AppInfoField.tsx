@@ -3,9 +3,9 @@ import { useEndpoint } from '@rocket.chat/ui-contexts';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import AuditModalField from './AuditModalField';
-import AuditModalLabel from './AuditModalLabel';
-import AuditModalText from './AuditModalText';
+import AuditModalField from '../layout/AuditModalField';
+import AuditModalLabel from '../layout/AuditModalLabel';
+import AuditModalText from '../layout/AuditModalText';
 
 export type AppInfoFieldProps = {
 	appId: string;

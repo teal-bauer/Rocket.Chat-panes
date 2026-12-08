@@ -1,14 +1,14 @@
 import type { IAuditServerUserActor, IAuditServerSystemActor, IAuditServerAppActor } from '@rocket.chat/core-typings';
-import { Box } from '@rocket.chat/fuselage';
 import { UserAvatar } from '@rocket.chat/ui-avatar';
 import { GenericModal } from '@rocket.chat/ui-client';
 import { format } from 'date-fns/format';
 import { useTranslation } from 'react-i18next';
 
 import { AppInfoField } from './AppInfoField';
-import AuditModalField from './AuditModalField';
-import AuditModalLabel from './AuditModalLabel';
-import AuditModalText from './AuditModalText';
+import AuditModalField from '../layout/AuditModalField';
+import AuditModalLabel from '../layout/AuditModalLabel';
+import AuditModalText from '../layout/AuditModalText';
+import AuditModalUser from '../layout/AuditModalUser';
 
 type SecurityLogDisplayProps = {
 	timestamp: string;
@@ -32,19 +32,7 @@ const SecurityLogDisplayModal = ({ timestamp, actor, setting, changedFrom, chang
 			{actor.type === 'user' && (
 				<AuditModalField>
 					<AuditModalLabel>{t('Actor')}</AuditModalLabel>
-					<Box display='flex' alignItems='center'>
-						{actor.type === 'user' && <UserAvatar size='x24' userId={actor._id} />}
-						<Box
-							marginInline={actor.type === 'user' ? 8 : 0}
-							fontScale='p2m'
-							display='flex'
-							flexDirection='column'
-							alignSelf='center'
-							withTruncatedText
-						>
-							{actor.username}
-						</Box>
-					</Box>
+					<AuditModalUser avatar={<UserAvatar size='x24' userId={actor._id} />}>{actor.username}</AuditModalUser>
 				</AuditModalField>
 			)}
 
