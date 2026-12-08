@@ -73,7 +73,8 @@ class POP3Intercepter {
 
 			// parse raw email data to  JSON object
 			simpleParser(data, (err, mail) => {
-				if (!err) void processDirectEmail(mail);
+				if (err) return console.log('Cannot parse message', err);
+				void processDirectEmail(mail);
 			});
 
 			this.currentMsgCount += 1;
