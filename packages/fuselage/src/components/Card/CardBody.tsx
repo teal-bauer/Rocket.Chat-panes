@@ -1,9 +1,9 @@
 import { styled, View } from '@tamagui/core';
 import type { ReactNode } from 'react';
 
-import type { ElementProps } from '../../types/ElementProps';
 import { prependClassName } from '../../helpers/prependClassName';
 import { renderTarget } from '../../helpers/renderTarget';
+import type { ElementProps } from '../../types/ElementProps';
 
 export type CardBodyProps = {
 	flexDirection?: 'row' | 'column';

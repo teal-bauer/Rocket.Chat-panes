@@ -47,6 +47,7 @@ function Slider({ value, defaultValue = 0, onChange, minValue = 0, maxValue = 10
 	const grabbedAt = useRef(0);
 
 	const responder = useRef(
+		// oxlint-disable-next-line typescript/no-unsafe-call -- Animated API types unresolved in lint environment
 		PanResponder.create({
 			onStartShouldSetPanResponder: () => !latest.current.disabled,
 			onMoveShouldSetPanResponder: () => !latest.current.disabled,

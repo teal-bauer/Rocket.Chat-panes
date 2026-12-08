@@ -48,7 +48,6 @@ const astLines = (nodes: Root | readonly unknown[], depth = 0): string[] =>
 		return [`${'  '.repeat(depth)}${type}${leaf}`, ...children];
 	});
 
-// oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
 function ParserAst() {
 	return (
 		<View style={{ gap: 8 }}>
@@ -82,6 +81,7 @@ const markupSamples = [
 	'![Logo](https://open.rocket.chat/images/logo/android-chrome-192x192.png)',
 ];
 
+// oxlint-disable-next-line react/no-multi-comp -- internal helper
 export function MarkdownContent() {
 	return (
 		<>

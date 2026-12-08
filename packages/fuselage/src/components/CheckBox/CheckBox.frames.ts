@@ -62,20 +62,15 @@ export const CheckBoxInputFrame = styled(View, { ...checkBoxInput });
 
 export const CheckBoxFakeFrame = styled(View, { ...checkBoxFake });
 
-export const checkBoxPalette = (checked: boolean, disabled: boolean) => ({
-	border: checked
-		? disabled
-			? '$rcx-button-background-primary-disabled'
-			: '$rcx-button-background-primary-default'
-		: disabled
-			? '$rcx-stroke-light'
-			: '$rcx-stroke-dark',
-	background: checked
-		? disabled
-			? '$rcx-button-background-primary-disabled'
-			: '$rcx-button-background-primary-default'
-		: disabled
-			? '$rcx-button-background-secondary-disabled'
-			: '$rcx-surface-light',
-	mark: disabled ? '$rcx-button-font-on-primary-disabled' : '$rcx-button-font-on-primary',
-});
+const primaryBackground = (disabled: boolean) =>
+	disabled ? '$rcx-button-background-primary-disabled' : '$rcx-button-background-primary-default';
+
+export const checkBoxPalette = (checked: boolean, disabled: boolean) => {
+	const inactiveBorder = disabled ? '$rcx-stroke-light' : '$rcx-stroke-dark';
+	const inactiveBackground = disabled ? '$rcx-button-background-secondary-disabled' : '$rcx-surface-light';
+	return {
+		border: checked ? primaryBackground(disabled) : inactiveBorder,
+		background: checked ? primaryBackground(disabled) : inactiveBackground,
+		mark: disabled ? '$rcx-button-font-on-primary-disabled' : '$rcx-button-font-on-primary',
+	};
+};

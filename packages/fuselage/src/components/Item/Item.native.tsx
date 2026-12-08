@@ -1,13 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import type { ItemContract } from './Item.contract';
-import { ItemContext } from './ItemContext';
+import type { ItemProps as WebItemProps } from './Item';
 import { ItemFrame, paintOf, toneOf } from './Item.frames';
+import { ItemContext } from './ItemContext';
 import { holdsLines } from './holdsLines';
 import { mapPressHandlers } from '../../helpers/mapPressHandlers';
-
-import type { ItemProps as WebItemProps } from './Item';
 
 export type { ItemAttributes } from './types';
 export { holdsLines };

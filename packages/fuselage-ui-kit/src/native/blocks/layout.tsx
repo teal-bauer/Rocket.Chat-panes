@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 export type BlockProps<T> = { block: T; renderer: UiKit.SurfaceRenderer<ReactElement> };
 
-// oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
 export function ContextBlock({ block, renderer }: BlockProps<UiKit.ContextBlock>) {
 	const elements = Array.isArray(block.elements) ? block.elements : [];
 

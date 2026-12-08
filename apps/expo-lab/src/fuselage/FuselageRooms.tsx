@@ -12,7 +12,6 @@ import {
 import { FlatList, Text as RNText, TouchableOpacity, View } from 'react-native';
 
 import { AppAvatar } from '../AppAvatar';
-
 import { roomAvatarUrl, type RoomItem } from '../api';
 import { measure } from '../layoutDebug';
 import type { Session } from '../session';

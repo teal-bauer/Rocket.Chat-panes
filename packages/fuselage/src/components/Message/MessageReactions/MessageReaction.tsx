@@ -1,5 +1,5 @@
-import type { MessageReactionContract } from './MessageReactions.contract';
 import { ReactionFrame } from './MessageReaction.frames';
+import type { MessageReactionContract } from './MessageReactions.contract';
 import { cx } from '../../../helpers/composeClassNames';
 import { renderTarget } from '../../../helpers/renderTarget';
 import type { WebPressableDivProps } from '../../../types/WebBoundProps';

@@ -1,5 +1,6 @@
+import { InputFrame, toneOf, paintFamilyOf, visibilityOf, paintStateOf } from './InputField.frames';
+import type { inputBoxes } from './InputField.frames';
 import type { InputValidity } from './useInputValidity';
-import { InputFrame, inputBoxes, toneOf, paintFamilyOf, visibilityOf, paintStateOf } from './InputField.frames';
 import { pickWebAttributes } from '../../helpers/pickWebAttributes';
 import type { WebFieldAttributes, WebFieldElement, WebInputRef, WebSelectRef, WebTextAreaRef } from '../../types/WebBoundProps';
 import { useFrameBoxTransform } from '../Box/useFrameBoxTransform';

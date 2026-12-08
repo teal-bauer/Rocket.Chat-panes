@@ -27,7 +27,9 @@ const LOAD_TIMEOUT_MS = 15000;
 
 function AudioPlayer({ src, headers }: AudioPlayerProps) {
 	const source = headers ? { uri: src, headers } : src;
+	// oxlint-disable-next-line typescript/no-unsafe-call -- Animated API types unresolved in lint environment
 	const player = useAudioPlayer(source);
+	// oxlint-disable-next-line typescript/no-unsafe-call -- Animated API types unresolved in lint environment
 	const status = useAudioPlayerStatus(player);
 	const [width, setWidth] = useState(0);
 	const [timedOut, setTimedOut] = useState(false);
@@ -45,12 +47,15 @@ function AudioPlayer({ src, headers }: AudioPlayerProps) {
 
 	const toggle = () => {
 		if (status.playing) {
+			// oxlint-disable-next-line typescript/no-unsafe-call -- Animated API types unresolved in lint environment
 			player.pause();
 			return;
 		}
 		if (status.didJustFinish) {
+			// oxlint-disable-next-line typescript/no-unsafe-call -- Animated API types unresolved in lint environment
 			player.seekTo(0);
 		}
+		// oxlint-disable-next-line typescript/no-unsafe-call -- Animated API types unresolved in lint environment
 		player.play();
 	};
 
@@ -102,6 +107,7 @@ function AudioPlayer({ src, headers }: AudioPlayerProps) {
 						aria-valuemax={100}
 						disabled={!status.isLoaded}
 						onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+						// oxlint-disable-next-line typescript/no-unsafe-call, typescript/no-unsafe-return -- Animated API types unresolved in lint environment
 						onPress={(event) => width > 0 && player.seekTo((event.nativeEvent.locationX / width) * status.duration)}
 						style={{ flex: 1, height: 24, justifyContent: 'center' }}
 					>

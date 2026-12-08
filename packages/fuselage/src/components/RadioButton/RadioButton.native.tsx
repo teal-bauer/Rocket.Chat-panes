@@ -29,11 +29,15 @@ const RadioDot = styled(TamaguiView, {
 	borderRadius: 5,
 });
 
-const radioColors = (active: boolean, disabled: boolean) => ({
-	border: active ? (disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault) : disabled ? stroke.light : stroke.dark,
-	background: disabled ? surface.disabled : surface.light,
-	dot: disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault,
-});
+const radioColors = (active: boolean, disabled: boolean) => {
+	const primary = disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault;
+	const inactiveBorder = disabled ? stroke.light : stroke.dark;
+	return {
+		border: active ? primary : inactiveBorder,
+		background: disabled ? surface.disabled : surface.light,
+		dot: primary,
+	};
+};
 
 function RadioButton({
 	checked,

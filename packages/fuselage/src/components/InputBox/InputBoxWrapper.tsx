@@ -1,5 +1,5 @@
-import type { InputValidity } from './useInputValidity';
 import { InputBoxWrapperFrame, wrapperPaintOf } from './InputBoxWrapper.frames';
+import type { InputValidity } from './useInputValidity';
 import { pickWebAttributes } from '../../helpers/pickWebAttributes';
 import type { WebLabelAttributes } from '../../types/WebBoundProps';
 import { BoxTransforms } from '../Box/BoxTransforms';
