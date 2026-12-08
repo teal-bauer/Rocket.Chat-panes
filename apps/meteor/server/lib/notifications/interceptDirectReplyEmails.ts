@@ -6,39 +6,39 @@ import { IMAPInterceptor } from '../../email/IMAPInterceptor';
 import { settings } from '../../settings';
 
 export class DirectReplyIMAPInterceptor extends IMAPInterceptor {
-	constructor(imapConfig, options = {}) {
-		imapConfig = {
-			user: settings.get('Direct_Reply_Username'),
-			password: settings.get('Direct_Reply_Password'),
-			host: settings.get('Direct_Reply_Host'),
-			port: settings.get('Direct_Reply_Port'),
-			debug: settings.get('Direct_Reply_Debug') ? console.log : false,
+	constructor() {
+		const config = {
+			user: settings.get<string>('Direct_Reply_Username'),
+			password: settings.get<string>('Direct_Reply_Password'),
+			host: settings.get<string>('Direct_Reply_Host'),
+			port: settings.get<number>('Direct_Reply_Port'),
+			debug: settings.get('Direct_Reply_Debug') ? console.log : undefined,
 			tls: !settings.get('Direct_Reply_IgnoreTLS'),
-			...imapConfig,
 		};
 
-		options.deleteAfterRead = settings.get('Direct_Reply_Delete');
+		super(config, { deleteAfterRead: settings.get<boolean>('Direct_Reply_Delete') });
 
-		super(imapConfig, options);
-
-		this.on('email', (email) => processDirectEmail(email));
+		this.on('email', (email) => void processDirectEmail(email));
 	}
 }
 
 class POP3Intercepter {
+	private pop3: POP3Lib;
+
+	private totalMsgCount = 0;
+
+	private currentMsgCount = 0;
+
 	constructor() {
-		this.pop3 = new POP3Lib(settings.get('Direct_Reply_Port'), settings.get('Direct_Reply_Host'), {
+		this.pop3 = new POP3Lib(settings.get<number>('Direct_Reply_Port'), settings.get<string>('Direct_Reply_Host'), {
 			enabletls: !settings.get('Direct_Reply_IgnoreTLS'),
 			// debug: settings.get('Direct_Reply_Debug') ? console.log : false,
 			debug: console.log,
 		});
 
-		this.totalMsgCount = 0;
-		this.currentMsgCount = 0;
-
 		this.pop3.on('connect', () => {
 			console.log('Pop connect');
-			this.pop3.login(settings.get('Direct_Reply_Username'), settings.get('Direct_Reply_Password'));
+			this.pop3.login(settings.get<string>('Direct_Reply_Username'), settings.get<string>('Direct_Reply_Password'));
 		});
 
 		this.pop3.on('login', (status) => {
@@ -66,14 +66,14 @@ class POP3Intercepter {
 		});
 
 		// on retrieved email
-		this.pop3.on('retr', async (status, msgnumber, data) => {
-			if (!status) {
+		this.pop3.on('retr', (status, msgnumber, data) => {
+			if (!status || data === null) {
 				return console.log('Cannot Retrieve Message ....');
 			}
 
 			// parse raw email data to  JSON object
 			simpleParser(data, (err, mail) => {
-				processDirectEmail(mail);
+				if (!err) void processDirectEmail(mail);
 			});
 
 			this.currentMsgCount += 1;
@@ -114,10 +114,11 @@ class POP3Intercepter {
 }
 
 export class POP3Helper {
-	constructor(frequency) {
-		this.frequency = frequency;
-		this.running = false;
+	private running: NodeJS.Timeout | false = false;
 
+	POP3: POP3Intercepter;
+
+	constructor(private readonly frequency: number) {
 		this.POP3 = new POP3Intercepter();
 	}
 
@@ -136,16 +137,16 @@ export class POP3Helper {
 		);
 	}
 
-	log(...args) {
+	log(...args: unknown[]) {
 		console.log(...args);
 	}
 
-	stop(callback = new Function()) {
+	stop(callback?: () => void) {
 		this.log('POP3 stop called');
-		if (this.isActive()) {
+		if (this.running) {
 			clearInterval(this.running);
 		}
-		callback();
+		callback?.();
 		this.log('POP3 stopped');
 	}
 }
