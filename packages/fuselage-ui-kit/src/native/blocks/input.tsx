@@ -1,50 +1,34 @@
+import { InputBox } from '@rocket.chat/fuselage';
 import fontTokens from '@rocket.chat/fuselage-tokens/dist/font.json';
-import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
 import * as UiKit from '@rocket.chat/ui-kit';
 import { useContext, useState } from 'react';
-import { TextInput, View, Text, type KeyboardTypeOptions } from 'react-native';
+import { View, Text } from 'react-native';
 
 import type { NativeSurfaceRenderer } from '../UiKitMessage';
 import { UiKitContext } from '../context';
 import { renderTextObject } from '../text';
 
 const font = fontTokens.light;
-const stroke = strokeTokens.light;
 
-const inputStyle = {
-	borderWidth: 1,
-	borderColor: stroke.light,
-	borderRadius: 4,
-	paddingHorizontal: 12,
-	paddingVertical: 8,
-	fontSize: 14,
-	color: font.default,
-} as const;
+type InputType = 'text' | 'number' | 'email' | 'url' | 'textarea';
 
 function NativeTextInput({
 	block,
-	keyboardType,
-	multiline,
+	type = 'text',
 }: {
 	block: { actionId: string; appId?: string; blockId?: string; placeholder?: UiKit.PlainText; initialValue?: string; multiline?: boolean };
-	keyboardType?: KeyboardTypeOptions;
-	multiline?: boolean;
+	type?: InputType;
 }) {
 	const { onAction } = useContext(UiKitContext);
 	const [value, setValue] = useState(block.initialValue ?? '');
-	const isMultiline = multiline ?? block.multiline;
+	const resolvedType = type === 'text' && block.multiline ? 'textarea' : type;
 
 	return (
-		<TextInput
-			style={{ ...inputStyle, minHeight: isMultiline ? 100 : 36 }}
+		<InputBox
+			type={resolvedType}
 			placeholder={block.placeholder?.text}
-			placeholderTextColor={font.hint}
 			value={value}
 			onChangeText={setValue}
-			multiline={isMultiline}
-			keyboardType={keyboardType}
-			autoCapitalize={keyboardType === 'email-address' ? 'none' : undefined}
-			autoCorrect={keyboardType === 'email-address' || keyboardType === 'url' ? false : undefined}
 			onBlur={() => onAction({ appId: block.appId, blockId: block.blockId, actionId: block.actionId, value })}
 		/>
 	);
@@ -57,22 +41,22 @@ export function PlainTextInputElement({ block }: { block: UiKit.PlainTextInputEl
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
 export function NumberInputElement({ block }: { block: UiKit.NumberInputElement }) {
-	return <NativeTextInput block={block} keyboardType='numeric' />;
+	return <NativeTextInput block={block} type='number' />;
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
 export function EmailTextInputElement({ block }: { block: UiKit.EmailTextInputElement }) {
-	return <NativeTextInput block={block} keyboardType='email-address' />;
+	return <NativeTextInput block={block} type='email' />;
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
 export function UrlTextInputElement({ block }: { block: UiKit.UrlTextInputElement }) {
-	return <NativeTextInput block={block} keyboardType='url' />;
+	return <NativeTextInput block={block} type='url' />;
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
 export function RichTextInputElement({ block }: { block: UiKit.RichTextInputElement }) {
-	return <NativeTextInput block={block} multiline />;
+	return <NativeTextInput block={block} type='textarea' />;
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
@@ -83,7 +67,7 @@ export function InputBlock({ block, renderer }: { block: UiKit.InputBlock; rende
 	return (
 		<View style={{ gap: 4 }}>
 			{block.label && (
-				<Text style={{ fontSize: 14, fontWeight: '600', color: font.default }}>
+				<Text style={{ fontSize: 14, fontWeight: '600', color: font.titlesLabels }}>
 					{renderTextObject(block.label, UiKit.BlockContext.NONE, 0)}
 				</Text>
 			)}

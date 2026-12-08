@@ -45,7 +45,7 @@ const InputBoxFrame = styled(TamaguiView, {
 			false: { minHeight: '$size.x40' },
 		},
 		multiline: {
-			true: { alignItems: 'flex-start' },
+			true: { alignItems: 'flex-start', minHeight: 100 },
 			false: { alignItems: 'center' },
 		},
 	},
