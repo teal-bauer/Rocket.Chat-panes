@@ -1,9 +1,7 @@
 import type { MessageReactionContract } from './MessageReactions.contract';
 import { ReactionFrame } from './MessageReaction.frames';
-import { ariaAndDataAttributes } from '../../../helpers/ariaAndDataAttributes';
 import { cx } from '../../../helpers/composeClassNames';
-import { pickWebInteractionHandlers } from '../../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../../helpers/pickWebPressHandlers';
+import { renderTarget } from '../../../helpers/renderTarget';
 import type { WebPressableDivProps } from '../../../types/WebBoundProps';
 import { PressTarget } from '../../PressTarget';
 
@@ -19,18 +17,7 @@ function MessageReaction(props: MessageReactionProps) {
 			<ReactionFrame
 				mine={!!mine}
 				className={cx('rcx-message-reactions__reaction', !!mine && 'rcx-message-reactions__reaction--mine', props.className)}
-				render={
-					<div
-						{...ariaAndDataAttributes(props)}
-						{...pickWebInteractionHandlers(props)}
-						{...pickWebPressHandlers(props)}
-						ref={props.ref}
-						id={props.id}
-						title={props.title}
-						role={role}
-						tabIndex={tabIndex}
-					/>
-				}
+				render={renderTarget('div', props, { role, tabIndex })}
 			>
 				{props.children}
 			</ReactionFrame>

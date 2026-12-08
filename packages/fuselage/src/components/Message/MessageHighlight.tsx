@@ -1,9 +1,7 @@
 import type { MessageHighlightContract } from './Message.contract';
 import { HighlightFrame } from './MessageHighlight.frames';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
 import { cx, cxx } from '../../helpers/composeClassNames';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
+import { renderTarget } from '../../helpers/renderTarget';
 import type { WebInteractiveSpanProps } from '../../types/WebAttributes';
 import { PressTarget } from '../PressTarget';
 
@@ -20,18 +18,7 @@ function MessageHighlight(props: MessageHighlightProps) {
 				tone={variant}
 				pressable={!!clickable}
 				className={cx(cxx('rcx-message__highlight')({ [variant]: true, clickable: !!clickable }), props.className)}
-				render={
-					<span
-						{...ariaAndDataAttributes(props)}
-						{...pickWebInteractionHandlers(props)}
-						{...pickWebPressHandlers(props)}
-						ref={props.ref}
-						id={props.id}
-						title={props.title}
-						role={props.role}
-						tabIndex={props.tabIndex}
-					/>
-				}
+				render={renderTarget('span', props)}
 			>
 				{props.children}
 			</HighlightFrame>

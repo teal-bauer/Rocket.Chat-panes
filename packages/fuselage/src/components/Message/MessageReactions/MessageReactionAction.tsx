@@ -1,9 +1,7 @@
 import type { MessageReactionActionContract } from './MessageReactions.contract';
 import { ActionFrame } from './MessageReactionAction.frames';
-import { ariaAndDataAttributes } from '../../../helpers/ariaAndDataAttributes';
 import { cx } from '../../../helpers/composeClassNames';
-import { pickWebInteractionHandlers } from '../../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../../helpers/pickWebPressHandlers';
+import { renderTarget } from '../../../helpers/renderTarget';
 import type { WebPressableDivProps } from '../../../types/WebBoundProps';
 import { Icon } from '../../Icon';
 import { PressTarget } from '../../PressTarget';
@@ -19,18 +17,7 @@ const MessageReactionAction = (props: MessageReactionActionProps) => {
 		<PressTarget press={{ ...props, role }}>
 			<ActionFrame
 				className={cx('rcx-message-reactions__reaction rcx-message-reactions__reaction--action', props.className)}
-				render={
-					<div
-						{...ariaAndDataAttributes(props)}
-						{...pickWebInteractionHandlers(props)}
-						{...pickWebPressHandlers(props)}
-						ref={props.ref}
-						id={props.id}
-						title={props.title}
-						role={role}
-						tabIndex={tabIndex}
-					/>
-				}
+				render={renderTarget('div', props, { role, tabIndex })}
 			>
 				<Icon name='emoji-plus' size='x16' />
 			</ActionFrame>

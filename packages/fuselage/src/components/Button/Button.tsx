@@ -3,11 +3,9 @@ import { useContext } from 'react';
 import type { ButtonContract } from './Button.contract';
 import { ButtonContent, ButtonFrame } from './Button.frames';
 import { SegmentContext } from './SegmentContext';
-import { ariaAndDataAttributes } from '../../helpers/ariaAndDataAttributes';
-import { pickWebInteractionHandlers } from '../../helpers/pickWebInteractionHandlers';
-import { pickWebPressHandlers } from '../../helpers/pickWebPressHandlers';
 import { prependClassName } from '../../helpers/prependClassName';
-import type { WebButtonOrLinkProps, WebButtonRef, WebDropTargetProps, WebLinkRef } from '../../types/WebAttributes';
+import { renderTarget } from '../../helpers/renderTarget';
+import type { WebButtonOrLinkProps, WebDropTargetProps } from '../../types/WebAttributes';
 import { BoxTransforms } from '../Box/BoxTransforms';
 import { Icon } from '../Icon';
 import { PressTarget } from '../PressTarget';
@@ -28,9 +26,6 @@ const boxOf = (size: ButtonProps['size'], compact: boolean, square: boolean) => 
 	return compact ? 'compact' : undefined;
 };
 
-/**
- * Indicates an actionable user action.
- */
 function Button(props: ButtonProps) {
 	const { variant, size, square, compact, loading, disabled, icon, children, className } = props;
 	const unavailable = disabled || loading;
@@ -77,24 +72,14 @@ function Button(props: ButtonProps) {
 					segmented={Boolean(segment)}
 					paint={paint}
 					className={classes}
-					render={
-						<a
-							{...ariaAndDataAttributes(props)}
-							{...pickWebInteractionHandlers(props)}
-							{...pickWebPressHandlers(props)}
-							onDragOver={props.onDragOver}
-							onDrop={props.onDrop}
-							href={props.href}
-							target={props.target ?? (props.external ? '_blank' : undefined)}
-							rel={props.rel ?? (props.external ? 'noopener noreferrer' : undefined)}
-							download={props.download}
-							ref={props.ref as WebLinkRef}
-							id={props.id}
-							title={props.title}
-							role={props.role}
-							tabIndex={props.tabIndex}
-						/>
-					}
+					render={renderTarget('a', props, {
+						onDragOver: props.onDragOver,
+						onDrop: props.onDrop,
+						href: props.href,
+						target: props.target ?? (props.external ? '_blank' : undefined),
+						rel: props.rel ?? (props.external ? 'noopener noreferrer' : undefined),
+						download: props.download,
+					})}
 				>
 					{content}
 				</ButtonFrame>
@@ -112,27 +97,16 @@ function Button(props: ButtonProps) {
 				segmented={Boolean(segment)}
 				paint={paint}
 				className={classes}
-				render={
-					<button
-						{...ariaAndDataAttributes(props)}
-						{...pickWebInteractionHandlers(props)}
-						{...pickWebPressHandlers(props)}
-						onDragOver={props.onDragOver}
-						onDrop={props.onDrop}
-						type={props.type ?? 'button'}
-						form={props.form}
-						name={props.name}
-						value={props.value}
-						// oxlint-disable-next-line jsx-a11y/no-autofocus -- the consumer's to set
-						autoFocus={props.autoFocus}
-						disabled={unavailable}
-						ref={props.ref as WebButtonRef}
-						id={props.id}
-						title={props.title}
-						role={props.role}
-						tabIndex={props.tabIndex}
-					/>
-				}
+				render={renderTarget('button', props, {
+					onDragOver: props.onDragOver,
+					onDrop: props.onDrop,
+					type: props.type ?? 'button',
+					form: props.form,
+					name: props.name,
+					value: props.value,
+					autoFocus: props.autoFocus,
+					disabled: unavailable,
+				})}
 			>
 				{content}
 			</ButtonFrame>
