@@ -1,4 +1,4 @@
-import { styled, View } from '@tamagui/core';
+import { styled, Text } from '@tamagui/core';
 import type { ReactNode } from 'react';
 
 import { prependClassName } from '../../helpers/prependClassName';
@@ -11,8 +11,9 @@ export type CardBodyProps = {
 	children: ReactNode;
 } & ElementProps<HTMLDivElement>;
 
-const CardBodyFrame = styled(View, {
+const CardBodyFrame = styled(Text, {
 	render: 'div',
+	display: 'flex',
 	flexGrow: 1,
 	gap: '$space.x8',
 

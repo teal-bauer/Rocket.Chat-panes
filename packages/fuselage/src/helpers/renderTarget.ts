@@ -22,5 +22,6 @@ export const renderTarget = (
 		style: props.style,
 		hidden: props.hidden,
 		draggable: props.draggable,
+		disabled: props.disabled,
 		...overrides,
 	});
