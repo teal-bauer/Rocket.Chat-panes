@@ -22,7 +22,8 @@ import {
 	RichTextInputElement,
 	UrlTextInputElement,
 } from './blocks/input';
-import { ContextBlock as NativeContextBlock, MarkdownBlock, SectionBlock as NativeSectionBlock } from './blocks/layout';
+import { ContextBlock as NativeContextBlock, MarkdownBlock } from './blocks/layout';
+import WebSectionBlock from '../blocks/SectionBlock';
 import { LayoutGridBlock } from './blocks/layoutGrid';
 import { ImageBlock, VideoBlock } from './blocks/media';
 import { PlanBlock } from './blocks/plan';
@@ -125,7 +126,9 @@ export class NativeSurfaceRenderer extends UiKit.SurfaceRenderer<ReactElement> {
 	}
 
 	section(block: UiKit.SectionBlock, context: UiKit.BlockContext, index: number) {
-		return context === UiKit.BlockContext.BLOCK ? <NativeSectionBlock key={index} block={block} renderer={this} /> : null;
+		return context === UiKit.BlockContext.BLOCK ? (
+			<WebSectionBlock key={index} block={block} context={context} index={index} surfaceRenderer={this} />
+		) : null;
 	}
 
 	header(block: UiKit.HeaderBlock, context: UiKit.BlockContext, index: number) {
