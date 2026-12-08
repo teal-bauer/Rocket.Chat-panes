@@ -6,7 +6,7 @@ import { radius, size } from './lib/tokens.mts';
 
 const targets: Target[] = [
 	{
-		file: join(import.meta.dirname, '../../src/components/CheckBox/CheckBox.tsx'),
+		file: join(import.meta.dirname, '../../src/components/CheckBox/CheckBox.frames.ts'),
 		generate: () =>
 			selectionFrames({
 				prefix: 'checkBox',

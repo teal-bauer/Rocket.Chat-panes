@@ -1,31 +1,24 @@
-import borderTokens from '@rocket.chat/fuselage-tokens/dist/border.json';
-import buttonTokens from '@rocket.chat/fuselage-tokens/dist/button.json';
-import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
-import surfaceTokens from '@rocket.chat/fuselage-tokens/dist/surface.json';
 import nameToCharacterMapping from '@rocket.chat/icons';
+import { styled, Text as TamaguiText, View as TamaguiView } from '@tamagui/core';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import type { CheckBoxContract } from './CheckBox.contract';
+import { CheckBoxFakeFrame, checkBoxPalette } from './CheckBox.frames';
 import type { ChangeEvents } from '../../types/Attributes.contract';
 
 export type CheckBoxProps = CheckBoxContract & ChangeEvents<boolean>;
 
-const btn = buttonTokens.light;
-const stroke = strokeTokens.light;
-const surface = surfaceTokens.light;
-const { radius } = borderTokens;
+const IndeterminateBar = styled(TamaguiView, {
+	width: 10,
+	height: 2,
+	borderRadius: 1,
+});
 
-const palette = {
-	unchecked: {
-		default: { border: stroke.dark, background: surface.light },
-		disabled: { border: stroke.light, background: btn.backgroundSecondaryDisabled },
-	},
-	checked: {
-		default: { border: btn.backgroundPrimaryDefault, background: btn.backgroundPrimaryDefault },
-		disabled: { border: btn.backgroundPrimaryDisabled, background: btn.backgroundPrimaryDisabled },
-	},
-} as const;
+const CheckIcon = styled(TamaguiText, {
+	fontFamily: 'RocketChat',
+	fontSize: 12,
+});
 
 function CheckBox({
 	checked,
@@ -43,9 +36,7 @@ function CheckBox({
 }: CheckBoxProps) {
 	const [uncontrolledChecked, setUncontrolledChecked] = useState(defaultChecked);
 	const isChecked = checked ?? uncontrolledChecked;
-	const state = disabled ? 'disabled' : 'default';
-	const colors = palette[isChecked || indeterminate ? 'checked' : 'unchecked'][state];
-	const markColor = disabled ? btn.fontOnPrimaryDisabled : btn.fontOnPrimary;
+	const colors = checkBoxPalette(isChecked || indeterminate, disabled);
 
 	return (
 		<Pressable
@@ -68,23 +59,10 @@ function CheckBox({
 			}}
 		>
 			{typeof labelChildren === 'string' || typeof labelChildren === 'number' ? <Text>{labelChildren}</Text> : labelChildren}
-			<View
-				style={{
-					width: 20,
-					height: 20,
-					borderWidth: 1,
-					borderRadius: radius.small,
-					borderColor: colors.border,
-					backgroundColor: colors.background,
-					alignItems: 'center',
-					justifyContent: 'center',
-				}}
-			>
-				{indeterminate && <View style={{ width: 10, height: 2, borderRadius: 1, backgroundColor: markColor }} />}
-				{!indeterminate && isChecked && (
-					<Text style={{ fontFamily: 'RocketChat', fontSize: 12, color: markColor }}>{nameToCharacterMapping.check}</Text>
-				)}
-			</View>
+			<CheckBoxFakeFrame borderColor={colors.border} backgroundColor={colors.background}>
+				{indeterminate && <IndeterminateBar backgroundColor={colors.mark} />}
+				{!indeterminate && isChecked && <CheckIcon color={colors.mark}>{nameToCharacterMapping.check}</CheckIcon>}
+			</CheckBoxFakeFrame>
 		</Pressable>
 	);
 }

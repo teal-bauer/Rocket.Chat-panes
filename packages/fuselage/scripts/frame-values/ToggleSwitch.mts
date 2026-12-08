@@ -6,7 +6,7 @@ import { radius, size } from './lib/tokens.mts';
 
 const targets: Target[] = [
 	{
-		file: join(import.meta.dirname, '../../src/components/ToggleSwitch/ToggleSwitch.tsx'),
+		file: join(import.meta.dirname, '../../src/components/ToggleSwitch/ToggleSwitch.frames.ts'),
 		generate: () =>
 			selectionFrames({
 				prefix: 'toggleSwitch',
