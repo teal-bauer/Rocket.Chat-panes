@@ -1,35 +1,22 @@
-import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
-import surfaceTokens from '@rocket.chat/fuselage-tokens/dist/surface.json';
-import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
-import { Pressable } from 'react-native';
+import type { ReactNode } from 'react';
 
-export type MessageReactionProps = RefAttributes<HTMLDivElement> & {
-	mine?: boolean;
+import type { MessageReactionContract } from './MessageReactions.contract';
+import { ReactionFrame } from './MessageReaction.frames';
+import { PressTarget } from '../../PressTarget';
+
+export { ReactionFrame } from './MessageReaction.frames';
+
+export type MessageReactionProps = MessageReactionContract & {
+	onClick?: () => void;
+	className?: string;
 	children?: ReactNode;
-} & HTMLAttributes<HTMLDivElement>;
+};
 
-const stroke = strokeTokens.light;
-const surface = surfaceTokens.light;
-
-function MessageReaction({ mine, children, className: _className, onClick }: MessageReactionProps) {
+function MessageReaction({ mine, children, onClick, onPress }: MessageReactionProps) {
 	return (
-		<Pressable
-			onPress={onClick as any}
-			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				paddingHorizontal: 6,
-				paddingVertical: 2,
-				borderRadius: 12,
-				borderWidth: 1,
-				borderColor: mine ? stroke.dark : stroke.light,
-				backgroundColor: mine ? surface.selected : surface.hover,
-				gap: 4,
-			}}
-			accessibilityRole='button'
-		>
-			{children}
-		</Pressable>
+		<PressTarget press={{ onPress: onPress ?? onClick }}>
+			<ReactionFrame mine={!!mine}>{children}</ReactionFrame>
+		</PressTarget>
 	);
 }
 

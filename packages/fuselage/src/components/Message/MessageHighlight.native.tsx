@@ -1,24 +1,17 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { Box } from '../Box';
+import type { MessageHighlightContract } from './Message.contract';
+import { HighlightFrame } from './MessageHighlight.frames';
 
-export type MessageHighlightProps = {
-	clickable?: boolean;
-	variant?: 'critical' | 'relevant' | 'other' | 'link';
+export { HighlightFrame } from './MessageHighlight.frames';
+
+export type MessageHighlightProps = MessageHighlightContract & {
 	className?: string;
-	children: ReactNode;
-	title?: string;
-} & HTMLAttributes<HTMLElement>;
-
-const variantColors: Record<string, string> = {
-	critical: 'danger',
-	relevant: 'warning',
-	link: 'info',
-	other: 'secondary-info',
+	children?: ReactNode;
 };
 
-function MessageHighlight({ variant = 'other', className: _className, clickable: _clickable, ...props }: MessageHighlightProps) {
-	return <Box is='span' {...props} color={variantColors[variant] ?? 'secondary-info'} fontWeight={700} />;
+function MessageHighlight({ variant = 'other', children }: MessageHighlightProps) {
+	return <HighlightFrame tone={variant}>{children}</HighlightFrame>;
 }
 
 export default MessageHighlight;

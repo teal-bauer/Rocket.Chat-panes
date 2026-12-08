@@ -69,7 +69,7 @@ const generateLeftContainer = () => constant('messageLeftContainerFrame', { ...c
 export default [
 	{ file: component('MessageLeftContainer.tsx'), generate: generateLeftContainer },
 	{ file: component('MessageContainerFixed.tsx'), generate: () => constant('messageContainerFixedFrame', column) },
-	{ file: component('MessageNameContainer.tsx'), generate: generateNameContainer },
+	{ file: component('MessageNameContainer.frames.ts'), generate: generateNameContainer },
 	{
 		file: component('MessageName.tsx'),
 		generate: () => constant('messageNameFrame', textPart({ ...truncated, color: themed('font-titles-labels'), ...fontScale('h5') })),
@@ -80,5 +80,5 @@ export default [
 	},
 	{ file: component('MessageBody.tsx'), generate: generateBody },
 	{ file: component('MessageBlock.tsx'), generate: generateBlock },
-	{ file: component('MessageHighlight.tsx'), generate: generateHighlight },
+	{ file: component('MessageHighlight.frames.ts'), generate: generateHighlight },
 ] satisfies Target[];

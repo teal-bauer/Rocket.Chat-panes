@@ -1,11 +1,15 @@
-import type { HTMLAttributes } from 'react';
+import type { ReactNode } from 'react';
 
-import { Box } from '../../../Box';
+import { LabelFrame } from './MessageMetricsItemLabel.frames';
+import type { MessageMetricsPartContract } from '../MessageMetrics.contract';
 
-export type MessageMetricsItemLabelProps = HTMLAttributes<HTMLDivElement>;
+export { LabelFrame } from './MessageMetricsItemLabel.frames';
 
-const MessageMetricsItemLabel = ({ className: _className, ...props }: MessageMetricsItemLabelProps) => (
-	<Box {...props} fontScale='micro' color='secondary-info' />
-);
+export type MessageMetricsItemLabelProps = MessageMetricsPartContract & {
+	className?: string;
+	children?: ReactNode;
+};
+
+const MessageMetricsItemLabel = ({ children }: MessageMetricsItemLabelProps) => <LabelFrame>{children}</LabelFrame>;
 
 export default MessageMetricsItemLabel;

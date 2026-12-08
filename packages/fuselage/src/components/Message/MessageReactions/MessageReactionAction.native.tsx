@@ -1,30 +1,21 @@
-import strokeTokens from '@rocket.chat/fuselage-tokens/dist/stroke.json';
-import type { HTMLAttributes } from 'react';
-import { Pressable } from 'react-native';
-
+import type { MessageReactionActionContract } from './MessageReactions.contract';
+import { ActionFrame } from './MessageReactionAction.frames';
 import { Icon } from '../../Icon';
+import { PressTarget } from '../../PressTarget';
 
-const stroke = strokeTokens.light;
+export { ActionFrame } from './MessageReactionAction.frames';
 
-export type MessageReactionActionProps = HTMLAttributes<HTMLDivElement>;
+export type MessageReactionActionProps = MessageReactionActionContract & {
+	onClick?: () => void;
+	className?: string;
+};
 
-const MessageReactionAction = ({ className: _className, onClick }: MessageReactionActionProps) => (
-	<Pressable
-		onPress={onClick as any}
-		style={{
-			flexDirection: 'row',
-			alignItems: 'center',
-			justifyContent: 'center',
-			paddingHorizontal: 6,
-			paddingVertical: 2,
-			borderRadius: 12,
-			borderWidth: 1,
-			borderColor: stroke.light,
-		}}
-		accessibilityRole='button'
-	>
-		<Icon name='emoji-plus' size='x16' />
-	</Pressable>
+const MessageReactionAction = ({ onClick, onPress }: MessageReactionActionProps) => (
+	<PressTarget press={{ onPress: onPress ?? onClick }}>
+		<ActionFrame>
+			<Icon name='emoji-plus' size='x16' />
+		</ActionFrame>
+	</PressTarget>
 );
 
 export default MessageReactionAction;

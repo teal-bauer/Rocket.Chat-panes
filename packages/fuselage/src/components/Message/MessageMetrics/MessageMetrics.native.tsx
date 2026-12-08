@@ -1,11 +1,15 @@
-import type { HTMLAttributes } from 'react';
+import type { ReactNode } from 'react';
 
-import { Box } from '../../Box';
+import type { MessageMetricsPartContract } from './MessageMetrics.contract';
+import { MetricsFrame } from './MessageMetrics.frames';
 
-export type MessageMetricsProps = HTMLAttributes<HTMLDivElement>;
+export { MetricsFrame } from './MessageMetrics.frames';
 
-const MessageMetrics = ({ className: _className, ...props }: MessageMetricsProps) => (
-	<Box {...props} flexDirection='row' flexWrap='wrap' alignItems='center' gap='x4' mbs='x4' />
-);
+export type MessageMetricsProps = MessageMetricsPartContract & {
+	className?: string;
+	children?: ReactNode;
+};
+
+const MessageMetrics = ({ children }: MessageMetricsProps) => <MetricsFrame>{children}</MetricsFrame>;
 
 export default MessageMetrics;

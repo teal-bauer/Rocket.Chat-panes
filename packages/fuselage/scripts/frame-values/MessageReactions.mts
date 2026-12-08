@@ -62,9 +62,9 @@ const generateCounter = () => {
 export default [
 	{ file: component('MessageReactions.tsx'), generate: generateReactions },
 	{
-		file: component('MessageReaction.tsx'),
+		file: component('MessageReaction.frames.ts'),
 		generate: () => [constant('messageReactionFrame', pill), constant('messageReactionMine', mine)].join('\n\n'),
 	},
-	{ file: component('MessageReactionAction.tsx'), generate: generateAction },
+	{ file: component('MessageReactionAction.frames.ts'), generate: generateAction },
 	{ file: component('MessageReactionCounter.tsx'), generate: generateCounter },
 ] satisfies Target[];

@@ -1,11 +1,17 @@
-import type { HTMLAttributes, RefAttributes } from 'react';
+import type { ReactNode } from 'react';
 
-import { Box } from '../Box';
+import type { MessagePartContract } from './Message.contract';
+import { NameContainerFrame } from './MessageNameContainer.frames';
 
-export type MessageNameContainerProps = HTMLAttributes<HTMLSpanElement> & RefAttributes<HTMLSpanElement>;
+export { NameContainerFrame } from './MessageNameContainer.frames';
 
-function MessageNameContainer({ className: _className, ...props }: MessageNameContainerProps) {
-	return <Box is='span' {...props} flexDirection='row' alignItems='center' flexShrink={1} />;
+export type MessageNameContainerProps = MessagePartContract & {
+	className?: string;
+	children?: ReactNode;
+};
+
+function MessageNameContainer({ children }: MessageNameContainerProps) {
+	return <NameContainerFrame>{children}</NameContainerFrame>;
 }
 
 export default MessageNameContainer;

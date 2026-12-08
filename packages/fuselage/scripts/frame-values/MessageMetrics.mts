@@ -8,11 +8,11 @@ const component = (file: string) => join(import.meta.dirname, '../../src/compone
 
 export default [
 	{
-		file: component('MessageMetrics.tsx'),
+		file: component('MessageMetrics.frames.ts'),
 		generate: () => constant('messageMetricsFrame', viewPart({ flexDirection: 'row', marginBlock: space('x4'), gap: space('x8') })),
 	},
 	{
-		file: component('MessageMetricsItem/MessageMetricsItem.tsx'),
+		file: component('MessageMetricsItem/MessageMetricsItem.frames.ts'),
 		generate: () =>
 			constant(
 				'messageMetricsItemFrame',
@@ -28,11 +28,11 @@ export default [
 			),
 	},
 	{
-		file: component('MessageMetricsItem/MessageMetricsItemLabel.tsx'),
+		file: component('MessageMetricsItem/MessageMetricsItemLabel.frames.ts'),
 		generate: () => constant('messageMetricsItemLabelFrame', textPart({ display: 'block' })),
 	},
 	{
-		file: component('MessageMetricsItem/MessageMetricsItemAvatarRow.tsx'),
+		file: component('MessageMetricsItem/MessageMetricsItemAvatarRow.frames.ts'),
 		generate: () => constant('messageMetricsAvatarRowFrame', viewPart({ flexDirection: 'row', gap: space('x4') })),
 	},
 ] satisfies Target[];
