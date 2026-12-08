@@ -5,7 +5,7 @@ import { mock } from './chatConfig';
 import { clearSession, isValidServerUrl, loadSession, saveSession, type SessionKind, type StoredSession } from './sessionStore';
 import { loginWithCode, type AskCode } from './twoFactor';
 
-export type Session = { sdk: DDPSDK; userId: string; serverUrl: string; kind: SessionKind };
+export type Session = { sdk: DDPSDK; userId: string; authToken: string; serverUrl: string; kind: SessionKind };
 
 export type Credentials = { kind: 'password'; username: string; password: string } | { kind: 'token'; userId: string; token: string };
 
@@ -48,7 +48,7 @@ export async function login(rawUrl: string, credentials: Credentials, askCode: A
 	const serverUrl = normalizeUrl(rawUrl);
 	if (!isValidServerUrl(serverUrl)) throw new Error('Server URL must start with https:// (http:// only for localhost)');
 	const sdk = loginDeps.create(serverUrl);
-	if (mock) return { sdk, userId: 'mock', serverUrl, kind: credentials.kind };
+	if (mock) return { sdk, userId: 'mock', authToken: 'mock', serverUrl, kind: credentials.kind };
 
 	try {
 		let userId: string;
@@ -75,7 +75,7 @@ export async function login(rawUrl: string, credentials: Credentials, askCode: A
 			if (previous?.kind === 'password' && previous.authToken !== token) void loginDeps.revoke(previous);
 			await saveSession({ serverUrl, userId, authToken: token, kind: credentials.kind });
 		}
-		return { sdk, userId, serverUrl, kind: credentials.kind };
+		return { sdk, userId, authToken: token, serverUrl, kind: credentials.kind };
 	} catch (e) {
 		sdk.connection.close();
 		throw e;

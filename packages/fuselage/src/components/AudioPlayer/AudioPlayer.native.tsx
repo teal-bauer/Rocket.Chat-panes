@@ -13,6 +13,7 @@ import { formatMediaTime } from '../../helpers/formatMediaTime';
 
 export type AudioPlayerProps = {
 	src: string;
+	headers?: Record<string, string>;
 };
 
 const btn = buttonTokens.light;
@@ -24,8 +25,9 @@ const { radius } = borderTokens;
 
 const LOAD_TIMEOUT_MS = 15000;
 
-function AudioPlayer({ src }: AudioPlayerProps) {
-	const player = useAudioPlayer(src);
+function AudioPlayer({ src, headers }: AudioPlayerProps) {
+	const source = headers ? { uri: src, headers } : src;
+	const player = useAudioPlayer(source);
 	const status = useAudioPlayerStatus(player);
 	const [width, setWidth] = useState(0);
 	const [timedOut, setTimedOut] = useState(false);

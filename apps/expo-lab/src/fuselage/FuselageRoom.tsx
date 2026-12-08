@@ -135,7 +135,15 @@ function resolveUrl(url: string, serverUrl: string): string {
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components
-function AttachmentRow({ attachments, serverUrl }: { attachments: NonNullable<ChatMessage['attachments']>; serverUrl: string }) {
+function AttachmentRow({
+	attachments,
+	serverUrl,
+	authHeaders,
+}: {
+	attachments: NonNullable<ChatMessage['attachments']>;
+	serverUrl: string;
+	authHeaders?: Record<string, string>;
+}) {
 	return (
 		<View style={{ gap: 4, marginTop: 4 }}>
 			{attachments.map((attachment, i) => {
@@ -154,7 +162,7 @@ function AttachmentRow({ attachments, serverUrl }: { attachments: NonNullable<Ch
 				}
 				if (typeof att.audio_url === 'string') {
 					const audioUrl = att.audio_url.startsWith('http') ? att.audio_url : `${serverUrl}${att.audio_url}`;
-					return <AudioPlayer key={i} src={audioUrl} />;
+					return <AudioPlayer key={i} src={audioUrl} headers={authHeaders} />;
 				}
 				return (
 					<View
@@ -255,7 +263,11 @@ function NormalMessageRow({
 					/>
 				)}
 				{message.attachments && message.attachments.length > 0 && (
-					<AttachmentRow attachments={message.attachments} serverUrl={session.serverUrl} />
+					<AttachmentRow
+						attachments={message.attachments}
+						serverUrl={session.serverUrl}
+						authHeaders={{ 'X-User-Id': session.userId, 'X-Auth-Token': session.authToken }}
+					/>
 				)}
 				{message.reactions && <ReactionsRow reactions={message.reactions} />}
 				{message.tcount != null && message.tcount > 0 && <ThreadMetricsRow tcount={message.tcount} />}
