@@ -49,7 +49,9 @@ export function FuselageChat({ session, room, onSession, onOpen, onBack, onLogou
 				<View style={{ flexDirection: 'row', gap: 12, paddingBottom: 8 }}>
 					{galleryTabs.map(([tab, label]) => (
 						<Pressable key={tab} onPress={() => setGalleryTab(tab)}>
-							<RNText style={{ fontSize: 15, fontWeight: galleryTab === tab ? '700' : '400', color: galleryTab === tab ? '#1d74f5' : '#6c727a' }}>
+							<RNText
+								style={{ fontSize: 15, fontWeight: galleryTab === tab ? '700' : '400', color: galleryTab === tab ? '#1d74f5' : '#6c727a' }}
+							>
 								{label}
 							</RNText>
 						</Pressable>

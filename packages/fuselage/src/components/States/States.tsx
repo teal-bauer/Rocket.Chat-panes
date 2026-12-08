@@ -30,10 +30,7 @@ const StatesFrame = styled(View, { render: 'div', ...statesFrame });
 /** An empty or error state: what happened, and what the user can do next. */
 const States = (props: StatesProps) => (
 	<PressTarget press={props}>
-		<StatesFrame
-			className={prependClassName(props.className, 'rcx-states')}
-			render={renderTarget('div', props)}
-		>
+		<StatesFrame className={prependClassName(props.className, 'rcx-states')} render={renderTarget('div', props)}>
 			{props.children}
 		</StatesFrame>
 	</PressTarget>

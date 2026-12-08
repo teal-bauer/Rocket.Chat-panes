@@ -114,12 +114,7 @@ const Item = (props: ItemProps) => {
 					{row}
 				</Pressable>
 			) : (
-				<View
-					pointerEvents='box-none'
-					accessibilityLabel={props['aria-label']}
-					testID={props.testID}
-					style={{ opacity }}
-				>
+				<View pointerEvents='box-none' accessibilityLabel={props['aria-label']} testID={props.testID} style={{ opacity }}>
 					{row}
 				</View>
 			)}

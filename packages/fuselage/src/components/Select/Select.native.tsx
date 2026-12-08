@@ -11,13 +11,13 @@ import BottomSheet from '../../helpers/BottomSheet.native';
 import type { SelectOption } from './SelectLegacy';
 
 export type SelectProps = {
-	options: SelectOption[];
-	value?: string | null;
-	defaultSelectedKey?: string;
-	onChange?: (key: string) => void;
-	placeholder?: string;
-	disabled?: boolean;
-	error?: string;
+	'options': SelectOption[];
+	'value'?: string | null;
+	'defaultSelectedKey'?: string;
+	'onChange'?: (key: string) => void;
+	'placeholder'?: string;
+	'disabled'?: boolean;
+	'error'?: string;
 	'aria-label'?: string;
 };
 

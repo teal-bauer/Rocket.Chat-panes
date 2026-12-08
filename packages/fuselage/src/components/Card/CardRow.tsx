@@ -18,7 +18,10 @@ const CardRowFrame = styled(View, {
 });
 
 const CardRow = (props: CardRowProps) => (
-	<CardRowFrame className={prependClassName(props.className, 'rcx-card__row')} render={renderTarget('div', props as unknown as Record<string, unknown>)}>
+	<CardRowFrame
+		className={prependClassName(props.className, 'rcx-card__row')}
+		render={renderTarget('div', props as unknown as Record<string, unknown>)}
+	>
 		{props.children}
 	</CardRowFrame>
 );

@@ -28,12 +28,14 @@ const CheckIcon = styled(TamaguiText, {
 });
 
 const checkBoxColors = (active: boolean, disabled: boolean) => ({
-	border: active
-		? disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault
-		: disabled ? stroke.light : stroke.dark,
+	border: active ? (disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault) : disabled ? stroke.light : stroke.dark,
 	background: active
-		? disabled ? button.backgroundPrimaryDisabled : button.backgroundPrimaryDefault
-		: disabled ? button.backgroundSecondaryDisabled : surface.light,
+		? disabled
+			? button.backgroundPrimaryDisabled
+			: button.backgroundPrimaryDefault
+		: disabled
+			? button.backgroundSecondaryDisabled
+			: surface.light,
 	mark: disabled ? button.fontOnPrimaryDisabled : button.fontOnPrimary,
 });
 

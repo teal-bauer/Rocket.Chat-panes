@@ -10,7 +10,14 @@ export type ThrobberProps = CommonAttributes & ThrobberContract;
 const button = buttonTokens.light;
 
 const sizeMap: Record<string, number> = {
-	x4: 4, x8: 8, x12: 12, x16: 16, x20: 20, x24: 24, x32: 32, x40: 40,
+	x4: 4,
+	x8: 8,
+	x12: 12,
+	x16: 16,
+	x20: 20,
+	x24: 24,
+	x32: 32,
+	x40: 40,
 };
 
 function Throbber({ disabled, size = 'x16', circleCount = 3, inheritColor, testID }: ThrobberProps) {
@@ -27,7 +34,19 @@ function Throbber({ disabled, size = 'x16', circleCount = 3, inheritColor, testI
 	);
 }
 
-function PulsingDot({ diameter, color, delay, duration, maxDelay }: { diameter: number; color?: string; delay: number; duration: number; maxDelay: number }) {
+function PulsingDot({
+	diameter,
+	color,
+	delay,
+	duration,
+	maxDelay,
+}: {
+	diameter: number;
+	color?: string;
+	delay: number;
+	duration: number;
+	maxDelay: number;
+}) {
 	const opacity = useRef(new Animated.Value(1)).current;
 
 	useEffect(() => {

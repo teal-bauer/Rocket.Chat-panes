@@ -16,7 +16,10 @@ const CardHeaderFrame = styled(View, {
 });
 
 const CardHeader = (props: CardHeaderProps) => (
-	<CardHeaderFrame className={prependClassName(props.className, 'rcx-card__header')} render={renderTarget('div', props as unknown as Record<string, unknown>)}>
+	<CardHeaderFrame
+		className={prependClassName(props.className, 'rcx-card__header')}
+		render={renderTarget('div', props as unknown as Record<string, unknown>)}
+	>
 		{props.children}
 	</CardHeaderFrame>
 );

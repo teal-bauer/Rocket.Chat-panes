@@ -31,10 +31,7 @@ const StatesTitleFrame = styled(Text, { render: 'h3', ...statesTitleFrame });
 /** What happened, in a few words. */
 const StatesTitle = (props: StatesTitleProps) => (
 	<PressTarget press={props} text>
-		<StatesTitleFrame
-			className={prependClassName(props.className, 'rcx-states__title')}
-			render={renderTarget('h3', props)}
-		>
+		<StatesTitleFrame className={prependClassName(props.className, 'rcx-states__title')} render={renderTarget('h3', props)}>
 			{props.children}
 		</StatesTitleFrame>
 	</PressTarget>

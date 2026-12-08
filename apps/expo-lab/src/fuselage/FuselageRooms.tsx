@@ -63,7 +63,7 @@ function RoomRow({ item, session, onOpen }: { item: RoomItem; session: Session; 
 				</SidebarItemRow>
 			</SidebarItemCol>
 		</SidebarItem>
-);
+	);
 }
 
 // oxlint-disable-next-line react/no-multi-comp -- native wrapper colocates related components

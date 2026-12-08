@@ -37,10 +37,7 @@ const StatesSuggestionListFrame = styled(View, { render: 'ul', ...statesSuggesti
 /** The suggestions, one item each. */
 const StatesSuggestionList = (props: StatesSuggestionListProps) => (
 	<PressTarget press={props}>
-		<StatesSuggestionListFrame
-			className={prependClassName(props.className, 'rcx-states__list')}
-			render={renderTarget('ul', props)}
-		>
+		<StatesSuggestionListFrame className={prependClassName(props.className, 'rcx-states__list')} render={renderTarget('ul', props)}>
 			{props.children}
 		</StatesSuggestionListFrame>
 	</PressTarget>

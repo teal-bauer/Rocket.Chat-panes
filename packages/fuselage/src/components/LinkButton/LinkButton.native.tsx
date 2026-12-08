@@ -14,9 +14,7 @@ export type LinkButtonProps = {
 function LinkButton({ children, disabled, onPress, testID }: LinkButtonProps) {
 	return (
 		<Pressable onPress={onPress} disabled={disabled} testID={testID}>
-			<Text style={{ color: disabled ? font.disabled : font.info, fontSize: 14, textDecorationLine: 'underline' }}>
-				{children}
-			</Text>
+			<Text style={{ color: disabled ? font.disabled : font.info, fontSize: 14, textDecorationLine: 'underline' }}>{children}</Text>
 		</Pressable>
 	);
 }

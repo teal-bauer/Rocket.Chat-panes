@@ -15,7 +15,10 @@ const CardColFrame = styled(View, {
 });
 
 const CardCol = (props: CardColProps) => (
-	<CardColFrame className={prependClassName(props.className, 'rcx-card__col')} render={renderTarget('div', props as unknown as Record<string, unknown>)}>
+	<CardColFrame
+		className={prependClassName(props.className, 'rcx-card__col')}
+		render={renderTarget('div', props as unknown as Record<string, unknown>)}
+	>
 		{props.children}
 	</CardColFrame>
 );

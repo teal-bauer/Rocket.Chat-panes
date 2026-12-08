@@ -36,10 +36,7 @@ const StatesSubtitleFrame = styled(Text, { render: 'div', ...statesSubtitleFrame
 /** Why it happened, or what it means. */
 const StatesSubtitle = (props: StatesSubtitleProps) => (
 	<PressTarget press={props} text>
-		<StatesSubtitleFrame
-			className={prependClassName(props.className, 'rcx-states__subtitle')}
-			render={renderTarget('div', props)}
-		>
+		<StatesSubtitleFrame className={prependClassName(props.className, 'rcx-states__subtitle')} render={renderTarget('div', props)}>
 			{props.children}
 		</StatesSubtitleFrame>
 	</PressTarget>

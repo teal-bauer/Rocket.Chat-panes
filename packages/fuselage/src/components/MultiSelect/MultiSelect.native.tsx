@@ -12,12 +12,12 @@ import { CheckBox } from '../CheckBox';
 import type { SelectOption } from '../Select';
 
 export type MultiSelectProps = {
-	options: SelectOption[];
-	value?: SelectOption[0][];
-	onChange: (values: SelectOption[0][]) => void;
-	placeholder?: string;
-	disabled?: boolean;
-	error?: string;
+	'options': SelectOption[];
+	'value'?: SelectOption[0][];
+	'onChange': (values: SelectOption[0][]) => void;
+	'placeholder'?: string;
+	'disabled'?: boolean;
+	'error'?: string;
 	'aria-label'?: string;
 };
 
@@ -27,7 +27,15 @@ const surface = surfaceTokens.light;
 const { p2 } = typographyTokens.fontScale;
 const { radius } = borderTokens;
 
-function MultiSelect({ options, value = [], onChange, placeholder = '', disabled = false, error, 'aria-label': ariaLabel }: MultiSelectProps) {
+function MultiSelect({
+	options,
+	value = [],
+	onChange,
+	placeholder = '',
+	disabled = false,
+	error,
+	'aria-label': ariaLabel,
+}: MultiSelectProps) {
 	const [open, setOpen] = useState(false);
 	const summary = options
 		.filter(([key]) => value.includes(key))

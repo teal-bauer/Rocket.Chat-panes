@@ -56,7 +56,9 @@ function Menu({ options, title = 'Options' }: MenuProps) {
 							opacity: disabled ? 0.5 : 1,
 						}}
 					>
-						<Text style={{ fontSize: p2.fontSize, lineHeight: p2.lineHeight, color: danger ? font.danger : font.titlesLabels }}>{label}</Text>
+						<Text style={{ fontSize: p2.fontSize, lineHeight: p2.lineHeight, color: danger ? font.danger : font.titlesLabels }}>
+							{label}
+						</Text>
 					</Pressable>
 				))}
 			</BottomSheet>

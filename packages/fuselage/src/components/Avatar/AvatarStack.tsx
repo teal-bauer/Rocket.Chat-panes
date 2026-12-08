@@ -31,10 +31,7 @@ const AvatarStackFrame = styled(View, {
 
 const AvatarStack = (props: AvatarStackProps) => (
 	<AvatarStackContext.Provider value>
-		<AvatarStackFrame
-			className={prependClassName(props.className, 'rcx-avatar-stack')}
-			render={renderTarget('div', props)}
-		>
+		<AvatarStackFrame className={prependClassName(props.className, 'rcx-avatar-stack')} render={renderTarget('div', props)}>
 			{flattenChildren(props.children).reverse()}
 		</AvatarStackFrame>
 	</AvatarStackContext.Provider>

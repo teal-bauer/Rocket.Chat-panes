@@ -30,9 +30,7 @@ const Bubble = ({ secondary, children, onClick, icon, onDismiss, small, contentP
 	<BubbleFrame
 		className={prependClassName(
 			className,
-			['rcx-bubble', 'rcx-box', 'rcx-box--full', onDismiss && 'rcx-bubble__group', small && 'rcx-bubble--small']
-				.filter(Boolean)
-				.join(' '),
+			['rcx-bubble', 'rcx-box', 'rcx-box--full', onDismiss && 'rcx-bubble__group', small && 'rcx-bubble--small'].filter(Boolean).join(' '),
 		)}
 		render={renderTarget('div', props)}
 	>

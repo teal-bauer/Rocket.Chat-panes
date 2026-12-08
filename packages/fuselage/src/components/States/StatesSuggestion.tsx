@@ -38,10 +38,7 @@ const StatesSuggestionFrame = styled(View, { render: 'div', ...statesSuggestionF
 /** What the user can try, as a line of text and a list. */
 const StatesSuggestion = (props: StatesSuggestionProps) => (
 	<PressTarget press={props}>
-		<StatesSuggestionFrame
-			className={prependClassName(props.className, 'rcx-states__suggestion')}
-			render={renderTarget('div', props)}
-		>
+		<StatesSuggestionFrame className={prependClassName(props.className, 'rcx-states__suggestion')} render={renderTarget('div', props)}>
 			{props.children}
 		</StatesSuggestionFrame>
 	</PressTarget>

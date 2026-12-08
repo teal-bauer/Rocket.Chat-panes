@@ -34,10 +34,7 @@ const FieldFrame = styled(View, { ...fieldFrame });
 function Field(props: FieldProps) {
 	return (
 		<FieldContext.Provider value={true}>
-			<FieldFrame
-				className={prependClassName(props.className, 'rcx-box rcx-box--full rcx-field')}
-				render={renderTarget('div', props)}
-			>
+			<FieldFrame className={prependClassName(props.className, 'rcx-box rcx-box--full rcx-field')} render={renderTarget('div', props)}>
 				{props.children}
 			</FieldFrame>
 		</FieldContext.Provider>

@@ -8,9 +8,10 @@ import type { CommonAttributes } from '../../types/Attributes.contract';
 
 export type { IconColor, IconContract, IconSize } from './Icon.contract';
 
-export type IconProps = CommonAttributes & IconContract & {
-	onPress?: () => void;
-};
+export type IconProps = CommonAttributes &
+	IconContract & {
+		onPress?: () => void;
+	};
 
 const font = fontTokens.light;
 const status = statusTokens.light;

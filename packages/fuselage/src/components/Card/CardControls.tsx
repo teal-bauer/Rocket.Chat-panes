@@ -14,7 +14,10 @@ const CardControlsFrame = styled(View, {
 });
 
 const CardControls = (props: CardControlsProps) => (
-	<CardControlsFrame className={prependClassName(props.className, 'rcx-card__controls')} render={renderTarget('div', props as unknown as Record<string, unknown>)}>
+	<CardControlsFrame
+		className={prependClassName(props.className, 'rcx-card__controls')}
+		render={renderTarget('div', props as unknown as Record<string, unknown>)}
+	>
 		{props.children}
 	</CardControlsFrame>
 );

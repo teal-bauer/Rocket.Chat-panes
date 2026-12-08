@@ -56,10 +56,7 @@ export const BubbleItem = (props: BubbleItemProps) => {
 	return (
 		<BubbleItemFrame
 			tone={secondary ? 'secondary' : 'primary'}
-			className={prependClassName(
-				className,
-				`rcx-bubble__item ${secondary ? 'rcx-bubble__item--secondary' : 'rcx-bubble__item--primary'}`,
-			)}
+			className={prependClassName(className, `rcx-bubble__item ${secondary ? 'rcx-bubble__item--secondary' : 'rcx-bubble__item--primary'}`)}
 			render={renderTarget('span', props as unknown as Record<string, unknown>)}
 		>
 			{icon && <Icon name={icon} size='x16' />}
