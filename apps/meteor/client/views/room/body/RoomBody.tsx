@@ -35,9 +35,11 @@ import { useHandleUnread } from './hooks/useUnreadMessages';
 import { useUserScrollIntent } from './hooks/useUserScrollIntent';
 import { useKeepAtBottom } from '../MessageList/hooks/useKeepAtBottom';
 import useTryToJumpToThreadMessage from '../MessageList/hooks/useTryToJumpToThreadMessage';
+import { usePane } from '../panes/PaneContext';
 
 const RoomBody = () => {
 	const chat = useChat();
+	const inPane = !!usePane();
 	if (!chat) {
 		throw new Error('No ChatContext provided');
 	}
@@ -131,9 +133,10 @@ const RoomBody = () => {
 
 	useEffect(() => {
 		chat.readStateManager.setHasUserReachedLatestMessageCallback(
-			() => hasUserScrolled.current && isAtBottom.current && !hasMoreNextMessages && RoomHistoryManager.isLoaded(room._id),
+			// A pane shows its room beside others without being scrolled into; at the bottom, the newest messages are on screen.
+			() => (inPane || hasUserScrolled.current) && isAtBottom.current && !hasMoreNextMessages && RoomHistoryManager.isLoaded(room._id),
 		);
-	}, [chat.readStateManager, hasUserScrolled, isAtBottom, hasMoreNextMessages, room._id]);
+	}, [chat.readStateManager, hasUserScrolled, isAtBottom, hasMoreNextMessages, room._id, inPane]);
 
 	const innerRef = useMergedRefsV2(getMoreInnerRef, selectAndScrollRef, messageListRef, keepAtBottomRef);
 

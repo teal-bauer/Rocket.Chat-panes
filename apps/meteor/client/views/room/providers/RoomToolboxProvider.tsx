@@ -9,7 +9,7 @@ import {
 	type RoomToolboxContextValue,
 } from '@rocket.chat/ui-contexts';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useRoom } from '../contexts/RoomContext';
 import { getRoomGroup } from '../lib/getRoomGroup';
@@ -82,7 +82,24 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 	const pane = usePane();
 	const [paneTab, setPaneTab] = useState<{ tab?: string; context?: string }>({});
 	const routeContext = useRouteParameter('context');
+	const routeTabParameter = useRouteParameter('tab');
 	const context = pane ? paneTab.context : routeContext;
+
+	// A link that names a tab (a thread, the members list) opens it in the focused pane, then leaves the address plain again.
+	const paneFocused = !!pane?.focused && !pane.thread;
+	useEffect(() => {
+		if (!paneFocused || !routeTabParameter) {
+			return;
+		}
+		setPaneTab({ tab: routeTabParameter, context: routeContext });
+		const routeName = router.getRouteName();
+		if (routeName) {
+			router.navigate(
+				{ name: routeName, params: { ...router.getRouteParameters(), tab: '', context: '' }, search: router.getSearchParameters() },
+				{ replace: true },
+			);
+		}
+	}, [paneFocused, routeTabParameter, routeContext, router]);
 
 	const coreRoomActions = useCoreRoomActions();
 	const appsRoomActions = useAppsRoomActions();

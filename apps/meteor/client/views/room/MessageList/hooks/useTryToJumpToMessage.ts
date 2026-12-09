@@ -1,5 +1,5 @@
 import { isThreadMainMessage, isThreadMessage } from '@rocket.chat/core-typings';
-import { useEndpoint, useSearchParameter } from '@rocket.chat/ui-contexts';
+import { useEndpoint } from '@rocket.chat/ui-contexts';
 import { useQuery } from '@tanstack/react-query';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { useEffect } from 'react';
@@ -11,6 +11,7 @@ import { mapMessageFromApi } from '../../../../lib/utils/mapMessageFromApi';
 import { setMessageJumpQueryStringParameter } from '../../../../lib/utils/setMessageJumpQueryStringParameter';
 import { useRoomMessages } from '../../contexts/RoomContext';
 import { useGoToRoom } from '../../hooks/useGoToRoom';
+import { useMessageJumpParameter } from '../../hooks/useMessageJumpParameter';
 import { clearHighlightMessage, setHighlightMessage } from '../providers/messageHighlightSubscription';
 
 type UseTryToJumpToMessageProps = {
@@ -21,7 +22,7 @@ type UseTryToJumpToMessageProps = {
 };
 
 const useTryToJumpToMessage = ({ rid, virtualizerRef, setIsJumpingToMessage, messages }: UseTryToJumpToMessageProps) => {
-	const messageJumpParam = useSearchParameter('msg');
+	const messageJumpParam = useMessageJumpParameter();
 
 	const { isLoadingMoreMessages } = useRoomMessages();
 

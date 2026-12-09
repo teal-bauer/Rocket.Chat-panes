@@ -1,7 +1,7 @@
 import type { IMessage } from '@rocket.chat/core-typings';
 import { isThreadMainMessage, isRoomFederated } from '@rocket.chat/core-typings';
 import { useFormatTime, useFormatDateAndTime } from '@rocket.chat/ui-client';
-import { useLayout, useUser, useUserPreference, useSetting, useEndpoint, useSearchParameter } from '@rocket.chat/ui-contexts';
+import { useLayout, useUser, useUserPreference, useSetting, useEndpoint } from '@rocket.chat/ui-contexts';
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { useMemo, memo } from 'react';
 
@@ -13,6 +13,7 @@ import { getRegexHighlight, getRegexHighlightUrl } from '../../../../lib/highlig
 import AttachmentProvider from '../../../../providers/AttachmentProvider';
 import { useChat } from '../../contexts/ChatContext';
 import { useRoom, useRoomSubscription } from '../../contexts/RoomContext';
+import { useMessageJumpParameter } from '../../hooks/useMessageJumpParameter';
 import { useAutoTranslate } from '../hooks/useAutoTranslate';
 import { useKatex } from '../hooks/useKatex';
 
@@ -61,7 +62,7 @@ const MessageListProvider = ({ children, attachmentDimension }: MessageListProvi
 	const formatTime = useFormatTime();
 	const formatDate = useFormatDate();
 	const hasSubscription = Boolean(subscription);
-	const msgParameter = useSearchParameter('msg');
+	const msgParameter = useMessageJumpParameter();
 
 	const chat = useChat();
 
