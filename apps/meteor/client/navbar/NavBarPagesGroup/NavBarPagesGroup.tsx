@@ -9,9 +9,14 @@ import NavBarItemMarketPlaceMenu from './NavBarItemMarketPlaceMenu';
 import NavBarItemSort from './NavBarItemSort';
 import NavBarPagesStackMenu from './NavBarPagesStackMenu';
 
-const NavBarPagesGroup = () => {
+export type PagesDensity = 'full' | 'compact' | 'minimal';
+
+/** For a narrow sidebar, `compact` folds the pages into one menu as on tablets, and `minimal` also leaves out the marketplace and sorting. */
+const NavBarPagesGroup = ({ density = 'full' }: { density?: PagesDensity }) => {
 	const { t } = useTranslation();
-	const { isTablet, isMobile } = useLayout();
+	const { isTablet: tablet, isMobile } = useLayout();
+	const isTablet = tablet || density !== 'full';
+	const minimal = density === 'minimal';
 
 	const hasManageAppsPermission = usePermission('manage-apps');
 	const hasAccessMarketplacePermission = usePermission('access-marketplace');
@@ -26,8 +31,8 @@ const NavBarPagesGroup = () => {
 					<NavBarItemDirectoryPage title={t('Directory')} />
 				</>
 			)}
-			{showMarketplace && !isMobile && <NavBarItemMarketPlaceMenu />}
-			{!isMobile && <NavBarItemSort />}
+			{showMarketplace && !isMobile && !minimal && <NavBarItemMarketPlaceMenu />}
+			{!isMobile && !minimal && <NavBarItemSort />}
 			<NavBarItemCreateNew />
 		</NavBarGroup>
 	);

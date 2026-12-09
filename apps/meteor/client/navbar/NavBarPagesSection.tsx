@@ -3,10 +3,11 @@ import { useLayout } from '@rocket.chat/ui-contexts';
 import { useTranslation } from 'react-i18next';
 
 import NavBarPagesGroup from './NavBarPagesGroup';
+import type { PagesDensity } from './NavBarPagesGroup/NavBarPagesGroup';
 import SidebarToggler from '../components/SidebarToggler';
 import { toggleSidebar, useSidebarLayout } from '../sidebar/sidebarLayout';
 
-const NavBarPagesSection = () => {
+const NavBarPagesSection = ({ density = 'full' }: { density?: PagesDensity }) => {
 	const { sidebar } = useLayout();
 	const { collapsed } = useSidebarLayout();
 	const { t } = useTranslation();
@@ -28,7 +29,7 @@ const NavBarPagesSection = () => {
 					/>
 				</NavBarGroup>
 			)}
-			<NavBarPagesGroup />
+			<NavBarPagesGroup density={density} />
 		</NavBarSection>
 	);
 };
