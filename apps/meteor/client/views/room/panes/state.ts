@@ -1,5 +1,5 @@
 import type { OpenMode } from './bus';
-import type { Arrangement, Layout, Placement } from './layout';
+import type { Arrangement, Axis, Layout, Placement } from './layout';
 import {
 	allViews,
 	arrange,
@@ -25,9 +25,14 @@ export type WorkspaceAction =
 	| { type: 'place'; view: string; beside: string; where: Placement }
 	| { type: 'between'; view: string; splitId: string; index: number }
 	| { type: 'edge'; view: string; where: Exclude<Placement, 'tab'> }
+	| { type: 'move'; views: string[]; active: string; to: Target }
 	| { type: 'resize'; splitId: string; index: number; delta: number }
-	| { type: 'equalize' }
+	| { type: 'equalize'; axis?: Axis }
 	| { type: 'arrange'; mode: Arrangement };
+
+type Placing = Extract<WorkspaceAction, { type: 'place' | 'between' | 'edge' }>;
+/** Where a drop puts what was dragged, for one view or a whole tab group. */
+export type Target = Placing extends infer A ? (A extends Placing ? Omit<A, 'view'> : never) : never;
 
 /** What has focus once `gone` is no longer shown: a neighbour in its own tab group, otherwise the first pane. */
 const focusAfterClose = (before: Layout, after: Layout | undefined, gone: string[]): string | undefined => {
@@ -78,12 +83,21 @@ export function reduce(state: WorkspaceState, action: WorkspaceAction): Workspac
 			const next = layout ? placeIn(layout, action) : group([action.view]);
 			return next === layout ? state : { layout: next, focused: action.view };
 		}
+		case 'move': {
+			// The first view lands where it was dropped and the others join it as tabs, in their order.
+			const [first, ...rest] = action.views;
+			const placed = rest.reduce(
+				(current, view) => reduce(current, { type: 'place', view, beside: first, where: 'tab' }),
+				reduce(state, { ...action.to, view: first }),
+			);
+			return reduce(placed, { type: 'focus', view: action.active });
+		}
 		case 'resize':
 			return layout ? { layout: resizeSplit(layout, action.splitId, action.index, action.delta), focused } : state;
 		case 'equalize':
-			return layout ? { layout: equalize(layout), focused } : state;
+			return layout ? { layout: equalize(layout, action.axis), focused } : state;
 		case 'arrange':
-			return { layout: arrange(allViews(layout), focused, action.mode), focused };
+			return { layout: arrange(layout ? groups(layout).map((item) => item.views) : [], focused, action.mode), focused };
 	}
 }
 

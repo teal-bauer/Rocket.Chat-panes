@@ -227,20 +227,33 @@ export function resizeSplit(layout: Layout, splitId: string, index: number, delt
 	});
 }
 
-export const equalize = (layout: Layout): Layout =>
-	layout.type === 'group' ? layout : { ...layout, sizes: evenSizes(layout.children.length), children: layout.children.map(equalize) };
+/** Every split evenly divided, or only the splits along `axis`: `row` evens out column widths, `column` row heights. */
+export const equalize = (layout: Layout, axis?: Axis): Layout =>
+	layout.type === 'group'
+		? layout
+		: {
+				...layout,
+				sizes: !axis || layout.axis === axis ? evenSizes(layout.children.length) : layout.sizes,
+				children: layout.children.map((child) => equalize(child, axis)),
+			};
 
-export type Arrangement = 'columns' | 'rows' | 'grid' | 'tabs';
+export type Arrangement = 'columns' | 'rows' | 'grid' | 'main' | 'spread' | 'tabs';
 
-/** The same views, laid out afresh. */
-export function arrange(views: string[], active: string | undefined, mode: Arrangement): Layout | undefined {
+/**
+ * The open rooms laid out afresh. `tabGroups` lists the tabs of each pane, and a pane keeps its tabs together;
+ * with only one pane, or for `spread`, every room gets a pane of its own.
+ */
+export function arrange(tabGroups: string[][], active: string | undefined, mode: Arrangement): Layout | undefined {
+	const views = tabGroups.flat();
 	if (!views.length) {
 		return undefined;
 	}
+	const front = (tabs: string[]) => (active && tabs.includes(active) ? active : tabs[0]);
 	if (mode === 'tabs') {
-		return group(views, active && views.includes(active) ? active : views[0]);
+		return group(views, front(views));
 	}
-	const cells = views.map((view) => group([view]));
+	const spread = mode === 'spread' || tabGroups.length === 1;
+	const cells = spread ? views.map((view) => group([view])) : tabGroups.map((tabs) => group(tabs, front(tabs)));
 	const even = (nodes: Layout[], axis: Axis): Layout =>
 		nodes.length === 1 ? nodes[0] : { type: 'split', id: newId('split'), axis, children: nodes, sizes: evenSizes(nodes.length) };
 	if (mode === 'columns') {
@@ -248,6 +261,15 @@ export function arrange(views: string[], active: string | undefined, mode: Arran
 	}
 	if (mode === 'rows') {
 		return even(cells, 'column');
+	}
+	if (mode === 'main' && cells.length > 1) {
+		// The focused pane takes the larger left part, the others share the right.
+		const main = cells.find((cell) => active && cell.views.includes(active)) ?? cells[0];
+		const side = even(
+			cells.filter((cell) => cell !== main),
+			'column',
+		);
+		return { type: 'split', id: newId('split'), axis: 'row', children: [main, side], sizes: [0.6, 0.4] };
 	}
 	const columns = Math.ceil(Math.sqrt(cells.length));
 	const rows: Layout[] = [];

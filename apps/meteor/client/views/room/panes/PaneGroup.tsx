@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import PaneTab from './PaneTab';
 import { setOpenMode, useOpenMode } from './bus';
 import type { Arrangement, Group, Placement } from './layout';
-import { VIEW_DRAG_TYPE } from './views';
+import { GROUP_DRAG_TYPE, VIEW_DRAG_TYPE } from './views';
 
 export const TAB_BAR_HEIGHT = 34;
 
@@ -54,6 +54,7 @@ const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
 					{ id: 'columns', content: t('Panes_Arrange_columns'), onClick: () => onArrange('columns') },
 					{ id: 'rows', content: t('Panes_Arrange_rows'), onClick: () => onArrange('rows') },
 					{ id: 'grid', content: t('Panes_Arrange_grid'), onClick: () => onArrange('grid') },
+					{ id: 'main', content: t('Panes_Arrange_main'), onClick: () => onArrange('main') },
 				]
 			: []),
 		{ id: 'tabs', content: t('Panes_Arrange_tabs'), onClick: () => onArrange('tabs') },
@@ -75,10 +76,11 @@ const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
 		onClick: () => setOpenMode(mode),
 	}));
 
-	// Dragging the bar carries the pane's visible room; a tab sets its own.
+	// Dragging the empty part of the bar carries every tab of the pane; a tab sets its own view.
 	const handleDragStart = (event: DragEvent<HTMLElement>) => {
 		if (!event.dataTransfer.types.includes(VIEW_DRAG_TYPE) && (event.target as Element).getAttribute?.('role') === 'tablist') {
 			event.dataTransfer.setData(VIEW_DRAG_TYPE, group.active);
+			event.dataTransfer.setData(GROUP_DRAG_TYPE, JSON.stringify(group.views));
 			event.dataTransfer.effectAllowed = 'move';
 		}
 	};

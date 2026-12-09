@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { TAB_BAR_HEIGHT } from './PaneGroup';
 import type { Bounds, Divider, Placement, VisibleGroup } from './layout';
-import { VIEW_DRAG_TYPE } from './views';
+import { GROUP_DRAG_TYPE, VIEW_DRAG_TYPE } from './views';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
 import { Subscriptions } from '../../../stores';
 
@@ -32,8 +32,17 @@ export const isRoomDrag = (event: globalThis.DragEvent): boolean => {
 	return !!link && !!roomFromHref((link as HTMLAnchorElement).href);
 };
 
-const droppedRoom = (event: DragEvent): string | undefined =>
-	event.dataTransfer.getData(VIEW_DRAG_TYPE) || roomFromHref(event.dataTransfer.getData('text/uri-list').split('\n')[0]);
+/** What was dropped: one view, or every view of a dragged tab group, and which of them should be in front. */
+export type Dragged = { views: string[]; active: string };
+
+const dropped = (event: DragEvent): Dragged | undefined => {
+	const active = event.dataTransfer.getData(VIEW_DRAG_TYPE) || roomFromHref(event.dataTransfer.getData('text/uri-list').split('\n')[0]);
+	if (!active) {
+		return undefined;
+	}
+	const group = event.dataTransfer.getData(GROUP_DRAG_TYPE);
+	return { views: group ? (JSON.parse(group) as string[]) : [active], active };
+};
 
 export type Drop =
 	| { kind: 'group'; groupId: string; beside: string; where: Placement }
@@ -131,7 +140,7 @@ type DropLayerProps = {
 	visible: VisibleGroup[];
 	dividers: Divider[];
 	size: { width: number; height: number };
-	onDrop: (view: string, drop: Drop) => void;
+	onDrop: (dragged: Dragged, drop: Drop) => void;
 };
 
 /** Targets that cover the workspace while a room is dragged: each pane, the gaps between panes and the outer edges. */
@@ -149,11 +158,11 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 		onDragLeave: () => setHover(undefined),
 		onDrop: (event: DragEvent<HTMLElement>) => {
 			event.preventDefault();
-			const view = droppedRoom(event);
+			const dragged = dropped(event);
 			const final = drop.kind === 'group' ? { ...drop, where: zoneOf(event) } : drop;
 			setHover(undefined);
-			if (view) {
-				onDrop(view, final);
+			if (dragged) {
+				onDrop(dragged, final);
 			}
 		},
 	});

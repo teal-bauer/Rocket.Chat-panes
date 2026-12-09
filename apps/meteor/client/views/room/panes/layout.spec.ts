@@ -164,15 +164,47 @@ describe('panes layout', () => {
 		expect(sizesOf(equalize(resizeSplit(two, two.id, 0, 0.2)))).toEqual([0.5, 0.5]);
 	});
 
+	it('equalizes only the splits along one axis', () => {
+		const nested = placeView(arrange([['a'], ['b']], undefined, 'columns'), 'c', 'b', 'below') as Split;
+		const inner = nested.children[1] as Split;
+		const skewed = resizeSplit(resizeSplit(nested, nested.id, 0, 0.2), inner.id, 0, 0.2) as Split;
+
+		const evenColumns = equalize(skewed, 'row') as Split;
+		expect(evenColumns.sizes).toEqual([0.5, 0.5]);
+		expect((evenColumns.children[1] as Split).sizes).toEqual([0.7, 0.3]);
+
+		const evenRows = equalize(skewed, 'column') as Split;
+		expect(evenRows.sizes).not.toEqual([0.5, 0.5]);
+		expect((evenRows.children[1] as Split).sizes).toEqual([0.5, 0.5]);
+	});
+
 	it('arranges the same views in columns, rows, a grid or tabs', () => {
 		const views = ['a', 'b', 'c', 'd', 'e'];
 
-		expect(names(arrange(views, undefined, 'columns'))).toBe('row([a] [b] [c] [d] [e])');
-		expect(names(arrange(views, undefined, 'rows'))).toBe('col([a] [b] [c] [d] [e])');
-		expect(names(arrange(views, undefined, 'grid'))).toBe('col(row([a] [b] [c]) row([d] [e]))');
-		expect(names(arrange(views, 'c', 'tabs'))).toBe('[a,b,c,d,e]');
-		expect(groups(arrange(views, 'c', 'tabs') as Layout)[0].active).toBe('c');
+		const single = views.map((view) => [view]);
+		expect(names(arrange(single, undefined, 'columns'))).toBe('row([a] [b] [c] [d] [e])');
+		expect(names(arrange(single, undefined, 'rows'))).toBe('col([a] [b] [c] [d] [e])');
+		expect(names(arrange(single, undefined, 'grid'))).toBe('col(row([a] [b] [c]) row([d] [e]))');
+		expect(names(arrange(single, 'c', 'tabs'))).toBe('[a,b,c,d,e]');
+		expect(groups(arrange(single, 'c', 'tabs') as Layout)[0].active).toBe('c');
 		expect(arrange([], undefined, 'grid')).toBeUndefined();
+	});
+
+	it('keeps the tabs of a pane together when arranging, unless spreading them out', () => {
+		const tabGroups = [['a', 'b'], ['c'], ['d', 'e']];
+
+		expect(names(arrange(tabGroups, 'e', 'columns'))).toBe('row([a,b] [c] [d,e])');
+		expect(groups(arrange(tabGroups, 'e', 'columns') as Layout)[2].active).toBe('e');
+		expect(names(arrange(tabGroups, undefined, 'grid'))).toBe('col(row([a,b] [c]) [d,e])');
+		expect(names(arrange(tabGroups, undefined, 'spread'))).toBe('col(row([a] [b] [c]) row([d] [e]))');
+		expect(names(arrange([['a', 'b', 'c']], undefined, 'columns'))).toBe('row([a] [b] [c])');
+	});
+
+	it('gives the focused pane the larger part in the main arrangement', () => {
+		const main = arrange([['a'], ['b', 'c'], ['d']], 'c', 'main') as Split;
+
+		expect(names(main)).toBe('row([b,c] col([a] [d]))');
+		expect(main.sizes).toEqual([0.6, 0.4]);
 	});
 
 	it('merges a split into a parent that runs the same way', () => {
@@ -200,7 +232,7 @@ describe('panes layout', () => {
 		});
 
 		it('shows a split as tabs when its panes cannot all have their minimum', () => {
-			const four = arrange(['a', 'b', 'c', 'd'], undefined, 'columns') as Layout;
+			const four = arrange([['a'], ['b'], ['c'], ['d']], undefined, 'columns') as Layout;
 			const { visible } = project(four, { ...screen, width: 1000 }, minimum, 'c');
 
 			expect(visible).toHaveLength(1);
@@ -209,7 +241,7 @@ describe('panes layout', () => {
 		});
 
 		it('shows everything as tabs when narrow', () => {
-			const { visible } = project(arrange(['a', 'b'], undefined, 'columns') as Layout, screen, minimum, undefined, true);
+			const { visible } = project(arrange([['a'], ['b']], undefined, 'columns') as Layout, screen, minimum, undefined, true);
 
 			expect(visible).toHaveLength(1);
 		});
@@ -237,7 +269,7 @@ describe('panes layout', () => {
 	});
 
 	it('lists every view', () => {
-		expect(allViews(arrange(['a', 'b', 'c'], undefined, 'grid'))).toEqual(['a', 'b', 'c']);
+		expect(allViews(arrange([['a'], ['b'], ['c']], undefined, 'grid'))).toEqual(['a', 'b', 'c']);
 		expect(allViews(activateView(group(['a', 'b']), 'b'))).toEqual(['a', 'b']);
 	});
 });

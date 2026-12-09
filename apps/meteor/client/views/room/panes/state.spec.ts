@@ -40,6 +40,22 @@ describe('workspace state', () => {
 		expect(state.focused).toBe('c');
 	});
 
+	it('moves a whole tab group to a new pane, keeping its order and its front tab', () => {
+		const state = run([
+			{ type: 'open', view: 'a' },
+			{ type: 'place', view: 'b', beside: 'a', where: 'tab' },
+			{ type: 'place', view: 'c', beside: 'a', where: 'tab' },
+			{ type: 'place', view: 'd', beside: 'a', where: 'right' },
+			{ type: 'move', views: ['a', 'b', 'c'], active: 'b', to: { type: 'place', beside: 'd', where: 'below' } },
+		]);
+
+		expect(groupOf(state.layout, 'a')?.views).toEqual(['a', 'b', 'c']);
+		expect(groupOf(state.layout, 'a')?.active).toBe('b');
+		expect(groupOf(state.layout, 'd')?.views).toEqual(['d']);
+		expect(views(state)).toEqual(['d', 'a', 'b', 'c']);
+		expect(state.focused).toBe('b');
+	});
+
 	it('focuses a room that is already open instead of opening it twice', () => {
 		const state = run([
 			{ type: 'open', view: 'a' },
