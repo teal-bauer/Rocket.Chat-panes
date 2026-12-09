@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import SidebarRoomList from './RoomList';
+import SidebarHeader from './SidebarHeader';
 import SidebarSearch from './SidebarSearch';
 import SidebarUser from './SidebarUser';
 import SidebarFooter from './footer';
@@ -15,7 +16,7 @@ const Sidebar = () => {
 	const sidebarViewMode = useUserPreference('sidebarViewMode');
 	const sidebarHideAvatar = !useUserPreference('sidebarDisplayAvatar');
 	// On small screens search and the user menu stay in the top bar.
-	const { isMobile } = useLayout();
+	const { isMobile, sidebar } = useLayout();
 
 	return (
 		<FuselageSidebar
@@ -29,6 +30,7 @@ const Sidebar = () => {
 				.filter(Boolean)
 				.join(' ')}
 		>
+			{!isMobile && !sidebar.shouldToggle && <SidebarHeader />}
 			<BannerSection />
 			{!isMobile && <SidebarSearch />}
 			<SidebarRoomList />

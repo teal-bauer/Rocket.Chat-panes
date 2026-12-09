@@ -17,8 +17,8 @@ export type Layout = Group | Split;
 
 export type Bounds = { x: number; y: number; width: number; height: number };
 
-let sequence = 0;
-const newId = (prefix: string) => `${prefix}:${(sequence++).toString(36)}`;
+// Layouts are restored from storage, so ids must not repeat across page loads.
+const newId = (prefix: string) => `${prefix}:${crypto.randomUUID()}`;
 
 export const group = (views: string[], active = views[0]): Group => ({ type: 'group', id: newId('group'), views, active });
 
@@ -342,6 +342,17 @@ export function project(layout: Layout, bounds: Bounds, minimum: Minimum, prefer
 
 /** Rebuilds a layout read back from storage, or nothing when it does not look like one. */
 export function parseLayout(value: unknown): Layout | undefined {
+	return parseNode(value, new Set());
+}
+
+const claimId = (id: string, prefix: string, seen: Set<string>): string => {
+	const unique = seen.has(id) ? newId(prefix) : id;
+	seen.add(unique);
+	return unique;
+};
+
+/** Ids come from storage and may repeat (older builds reused them across reloads), so a repeated id is replaced. */
+function parseNode(value: unknown, seen: Set<string>): Layout | undefined {
 	const node = value as { type?: string; id?: string; views?: unknown; active?: unknown; axis?: unknown; children?: unknown; sizes?: unknown } | null;
 	if (!node || typeof node !== 'object') {
 		return undefined;
@@ -349,15 +360,16 @@ export function parseLayout(value: unknown): Layout | undefined {
 	if (node.type === 'group') {
 		const views = node.views;
 		return Array.isArray(views) && views.every((view) => typeof view === 'string') && typeof node.active === 'string' && typeof node.id === 'string'
-			? normalize({ type: 'group', id: node.id, views, active: views.includes(node.active) ? node.active : views[0] })
+			? normalize({ type: 'group', id: claimId(node.id, 'group', seen), views, active: views.includes(node.active) ? node.active : views[0] })
 			: undefined;
 	}
 	if (node.type === 'split' && Array.isArray(node.children) && Array.isArray(node.sizes) && (node.axis === 'row' || node.axis === 'column') && typeof node.id === 'string') {
-		const children = node.children.map(parseLayout);
+		const id = claimId(node.id, 'split', seen);
+		const children = node.children.map((child) => parseNode(child, seen));
 		if (children.some((child) => !child) || node.sizes.length !== children.length) {
 			return undefined;
 		}
-		return normalize({ type: 'split', id: node.id, axis: node.axis, children: children as Layout[], sizes: node.sizes.map(Number) });
+		return normalize({ type: 'split', id, axis: node.axis, children: children as Layout[], sizes: node.sizes.map(Number) });
 	}
 	return undefined;
 }

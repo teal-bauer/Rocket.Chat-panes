@@ -131,12 +131,12 @@ describe('LayoutWithSidebar - sidebarRail feature preview', () => {
 		mockedUseRouter.mockReturnValue({ navigate: jest.fn() } as any);
 	});
 
-	it('renders the legacy NavBar and hides SidebarRail when the sidebarRail feature preview is off', () => {
+	it('leaves the top bar to the sidebar on desktop and hides SidebarRail when the sidebarRail feature preview is off', () => {
 		render(<LayoutWithSidebar>content</LayoutWithSidebar>, {
 			wrapper: mockAppRoot().build(),
 		});
 
-		expect(screen.getByText('NavBar')).toBeInTheDocument();
+		expect(screen.queryByText('NavBar')).not.toBeInTheDocument();
 		expect(screen.queryByText('SidebarRailHeader')).not.toBeInTheDocument();
 		expect(screen.queryByText('SidebarRail')).not.toBeInTheDocument();
 	});

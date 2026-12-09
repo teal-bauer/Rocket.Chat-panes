@@ -10,6 +10,24 @@ const names = (layout: Layout | undefined): string =>
 const sizesOf = (layout: Layout | undefined) => (layout?.type === 'split' ? layout.sizes.map((size) => Math.round(size * 1000) / 1000) : []);
 
 describe('panes layout', () => {
+	it('replaces repeated ids when restoring a layout', () => {
+		const restored = parseLayout({ type: 'split', id: 'split:0', axis: 'row', sizes: [0.5, 0.5], children: [
+			{ type: 'group', id: 'group:0', views: ['a'], active: 'a' },
+			{ type: 'group', id: 'group:0', views: ['b'], active: 'b' },
+		] }) as Split;
+		expect(new Set(restored.children.map((child) => child.id)).size).toBe(2);
+	});
+
+	it('does not reuse the ids of a restored layout', () => {
+		const restored = parseLayout({ type: 'split', id: 'split:0', axis: 'row', sizes: [0.5, 0.5], children: [
+			{ type: 'group', id: 'group:0', views: ['a'], active: 'a' },
+			{ type: 'group', id: 'group:1', views: ['b'], active: 'b' },
+		] });
+		const next = placeView(restored, 'c', 'b', 'tab');
+		expect(groups(next as Layout).map((item) => item.views)).toEqual([['a'], ['b', 'c']]);
+		expect(new Set([group(['x']).id, group(['y']).id]).size).toBe(2);
+	});
+
 	it('splits the pane that is dropped on and leaves its neighbours alone', () => {
 		const two = placeView(group(['a']), 'b', 'a', 'right') as Layout;
 		const three = placeView(two, 'c', 'b', 'right');

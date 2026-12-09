@@ -1,5 +1,5 @@
 import { Box } from '@rocket.chat/fuselage';
-import { FeaturePreview, FeaturePreviewOff, FeaturePreviewOn } from '@rocket.chat/ui-client';
+import { FeaturePreview, FeaturePreviewOff, FeaturePreviewOn, useFeaturePreview } from '@rocket.chat/ui-client';
 import type { IRouterPaths } from '@rocket.chat/ui-contexts';
 import { useLayout, useSetting, useCurrentRoutePath, useRouter } from '@rocket.chat/ui-contexts';
 import type { ReactNode } from 'react';
@@ -23,7 +23,10 @@ const LayoutWithSidebar = ({ children }: LayoutWithSidebarProps) => {
 	const {
 		isEmbedded: embeddedLayout,
 		sidebar: { shouldToggle },
+		isMobile,
 	} = useLayout();
+	// On desktop the top bar lives in the sidebar, unless the secondary sidebar replaces it.
+	const secondarySidebar = useFeaturePreview('secondarySidebar');
 
 	const currentRoutePath = useCurrentRoutePath();
 	const router = useRouter();
@@ -67,7 +70,7 @@ const LayoutWithSidebar = ({ children }: LayoutWithSidebarProps) => {
 						<SidebarRailHeader />
 					</FeaturePreviewOn>
 					<FeaturePreviewOff>
-						<NavBar />
+						{isMobile || shouldToggle || secondarySidebar ? <NavBar /> : null}
 					</FeaturePreviewOff>
 				</FeaturePreview>
 			)}
