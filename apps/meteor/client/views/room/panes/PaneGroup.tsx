@@ -1,6 +1,6 @@
 import { Box, IconButton } from '@rocket.chat/fuselage';
 import { GenericMenu } from '@rocket.chat/ui-client';
-import type { DragEvent } from 'react';
+import type { DragEvent, MouseEvent } from 'react';
 import { memo, useMemo } from 'react';
 
 import { PaneContext } from './PaneContext';
@@ -121,6 +121,23 @@ const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
 		{ id: 'close', content: group.views.length > 1 ? 'Close all tabs in this pane' : 'Close pane', onClick: () => onClose(group.views) },
 	];
 
+	// The room's own header is the only <header> outside the message list. It becomes draggable on first press.
+	const roomHeader = (target: EventTarget) => {
+		const header = (target as Element).closest?.('header');
+		return header && !header.closest('.messages-box') ? header : null;
+	};
+
+	const handleMouseDown = (event: MouseEvent<HTMLElement>) => roomHeader(event.target)?.setAttribute('draggable', 'true');
+
+	// Dragging the bar or the room header carries the pane's visible room; a tab sets its own.
+	const handleDragStart = (event: DragEvent<HTMLElement>) => {
+		const fromBar = (event.target as Element).getAttribute?.('role') === 'tablist';
+		if (!event.dataTransfer.types.includes(VIEW_DRAG_TYPE) && (fromBar || roomHeader(event.target))) {
+			event.dataTransfer.setData(VIEW_DRAG_TYPE, group.active);
+			event.dataTransfer.effectAllowed = 'move';
+		}
+	};
+
 	return (
 		<Box
 			display='flex'
@@ -129,10 +146,13 @@ const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
 			height='full'
 			minWidth={0}
 			onPointerDownCapture={() => !focused && onFocus(group.active)}
+			onMouseDown={handleMouseDown}
+			onDragStart={handleDragStart}
 			data-pane-group={group.id}
 		>
 			<Box
 				role='tablist'
+				draggable
 				display='flex'
 				alignItems='center'
 				backgroundColor='tint'
