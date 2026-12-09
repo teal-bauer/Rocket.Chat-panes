@@ -1,9 +1,11 @@
 import { Sidebar as FuselageSidebar } from '@rocket.chat/fuselage';
-import { useUserPreference } from '@rocket.chat/ui-contexts';
+import { useLayout, useUserPreference } from '@rocket.chat/ui-contexts';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import SidebarRoomList from './RoomList';
+import SidebarSearch from './SidebarSearch';
+import SidebarUser from './SidebarUser';
 import SidebarFooter from './footer';
 import BannerSection from './sections/BannerSection';
 import NowPlayingSection from './sections/NowPlayingSection';
@@ -12,6 +14,8 @@ const Sidebar = () => {
 	const { t } = useTranslation();
 	const sidebarViewMode = useUserPreference('sidebarViewMode');
 	const sidebarHideAvatar = !useUserPreference('sidebarDisplayAvatar');
+	// On small screens search and the user menu stay in the top bar.
+	const { isMobile } = useLayout();
 
 	return (
 		<FuselageSidebar
@@ -26,8 +30,10 @@ const Sidebar = () => {
 				.join(' ')}
 		>
 			<BannerSection />
+			{!isMobile && <SidebarSearch />}
 			<SidebarRoomList />
 			<NowPlayingSection />
+			{!isMobile && <SidebarUser />}
 			<SidebarFooter />
 		</FuselageSidebar>
 	);

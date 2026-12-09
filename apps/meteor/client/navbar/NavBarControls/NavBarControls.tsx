@@ -42,7 +42,8 @@ const NavBarControls = () => {
 			{showOmnichannel && <NavBarOmnichannelGroup />}
 			<NavBarGroup aria-label={t('Workspace_and_user_preferences')}>
 				<NavBarItemAdministrationMenu />
-				{user ? <UserMenu user={user} /> : <NavBarItemLoginPage />}
+				{/* On desktop the signed-in user's menu lives at the bottom of the sidebar. */}
+				{!user && <NavBarItemLoginPage />}
 			</NavBarGroup>
 		</NavBarSection>
 	);

@@ -21,9 +21,9 @@ const UserMenu = function UserMenu({ user, ...props }: UserMenuProps) {
 
 	return (
 		<GenericMenu
+			placement='bottom-end'
 			{...props}
 			is={UserMenuButton}
-			placement='bottom-end'
 			selectionMode='multiple'
 			sections={sections}
 			title={t('User_menu')}

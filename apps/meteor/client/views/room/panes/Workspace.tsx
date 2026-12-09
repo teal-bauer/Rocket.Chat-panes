@@ -11,6 +11,7 @@ import DropLayer, { isRoomDrag } from './DropLayer';
 import type { GroupActions } from './PaneGroup';
 import PaneGroup from './PaneGroup';
 import type { Divider, Placement } from './layout';
+import { paneCommands, publishPaneSummary } from './bus';
 import { allViews, project } from './layout';
 import type { WorkspaceAction } from './state';
 import { loadState, reduce, storageKey } from './state';
@@ -128,6 +129,14 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 	useEffect(() => {
 		LegacyRoomManager.setVisibleRooms((projection?.visible.length ?? 0) + 1);
 	}, [projection?.visible.length]);
+
+	const viewCount = allViews(layout).length;
+	const paneCount = projection?.visible.length ?? 0;
+	useEffect(() => {
+		publishPaneSummary({ views: viewCount, panes: paneCount });
+	}, [viewCount, paneCount]);
+	useEffect(() => () => publishPaneSummary({ views: 0, panes: 0 }), []);
+	useEffect(() => paneCommands.on('action', (action) => apply(action)), [apply]);
 
 	const [dragging, setDragging] = useState(false);
 	useEffect(() => {

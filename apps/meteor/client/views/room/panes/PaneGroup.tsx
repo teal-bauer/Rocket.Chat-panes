@@ -6,6 +6,7 @@ import { memo, useMemo } from 'react';
 import { PaneContext } from './PaneContext';
 import PaneRoom from './PaneRoom';
 import type { Arrangement, Group, Placement } from './layout';
+import { RoomIcon } from '../../../components/RoomIcon';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
 import { Rooms, Subscriptions } from '../../../stores';
 
@@ -17,6 +18,7 @@ const useTab = (rid: string) => {
 	const source = subscription ?? room;
 
 	return {
+		room,
 		name: source ? roomCoordinator.getRoomName(source.t, source) || rid : rid,
 		unread: subscription?.unread ?? 0,
 	};
@@ -30,7 +32,7 @@ type TabProps = {
 };
 
 const Tab = ({ rid, active, onActivate, onClose }: TabProps) => {
-	const { name, unread } = useTab(rid);
+	const { room, name, unread } = useTab(rid);
 
 	const handleDragStart = (event: DragEvent<HTMLElement>) => {
 		event.dataTransfer.setData(VIEW_DRAG_TYPE, rid);
@@ -57,6 +59,7 @@ const Tab = ({ rid, active, onActivate, onClose }: TabProps) => {
 				borderInlineEnd: '1px solid var(--rcx-color-stroke-extra-light, rgba(0,0,0,.1))',
 			}}
 		>
+			{room && <RoomIcon room={room} />}
 			<Box is='span' withTruncatedText fontScale='p2' title={name}>
 				{name}
 			</Box>

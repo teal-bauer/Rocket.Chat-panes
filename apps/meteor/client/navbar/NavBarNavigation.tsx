@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import NavBarSearch from './NavBarSearch';
 import NavBarAISearch from './NavBarSearch/NavBarAISearch';
+import PaneToolbar from './PaneToolbar';
 
 const NavbarNavigation = () => {
 	const { t } = useTranslation();
@@ -14,16 +15,22 @@ const NavbarNavigation = () => {
 
 	return (
 		<Box display='flex' flexGrow={1} justifyContent='center'>
-			<FocusScope>
-				<FeaturePreview feature='aiSearch'>
-					<FeaturePreviewOff>
-						<NavBarSearch />
-					</FeaturePreviewOff>
-					<FeaturePreviewOn>
-						<NavBarAISearch />
-					</FeaturePreviewOn>
-				</FeaturePreview>
-			</FocusScope>
+			{isMobile ? (
+				<FocusScope>
+					<FeaturePreview feature='aiSearch'>
+						<FeaturePreviewOff>
+							<NavBarSearch />
+						</FeaturePreviewOff>
+						<FeaturePreviewOn>
+							<NavBarAISearch />
+						</FeaturePreviewOn>
+					</FeaturePreview>
+				</FocusScope>
+			) : (
+				<Box display='flex' alignItems='center' flexGrow={1} justifyContent='center'>
+					<PaneToolbar />
+				</Box>
+			)}
 			{!isMobile && (
 				<Box marginInlineEnd={8}>
 					<NavBarGroup aria-label={t('History_navigation')}>

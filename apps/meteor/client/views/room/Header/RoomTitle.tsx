@@ -5,6 +5,7 @@ import { useRoomToolbox } from '@rocket.chat/ui-contexts';
 import { useTranslation } from 'react-i18next';
 
 import HeaderIconWithRoom from './HeaderIconWithRoom';
+import { usePane } from '../panes/PaneContext';
 
 export type RoomTitleProps = { room: IRoom };
 
@@ -13,6 +14,7 @@ const RoomTitle = ({ room }: RoomTitleProps) => {
 
 	useDocumentTitle(room.name, false);
 	const { openTab } = useRoomToolbox();
+	const pane = usePane();
 
 	const handleOpenRoomInfo = useStableCallback(() => {
 		if (isTeamRoom(room)) {
@@ -35,6 +37,11 @@ const RoomTitle = ({ room }: RoomTitleProps) => {
 	});
 
 	const buttonProps = useButtonPattern(handleOpenRoomInfo);
+
+	// The pane's tab already names the room, with its icon.
+	if (pane) {
+		return null;
+	}
 
 	return (
 		<HeaderTitleButton aria-label={`${room.name}${room.encrypted ? ` - ${t('encrypted')}` : ''}`} {...buttonProps}>
