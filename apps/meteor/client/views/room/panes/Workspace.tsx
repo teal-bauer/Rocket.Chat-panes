@@ -21,6 +21,7 @@ import { Rooms, Subscriptions } from '../../../stores';
 import RoomOpener from '../RoomOpener';
 import RoomSkeleton from '../RoomSkeleton';
 import { useOpenRoom } from '../hooks/useOpenRoom';
+import { parseView, threadView } from './views';
 
 const MINIMUM = { width: 320, height: 220 };
 const NARROW = 640;
@@ -102,8 +103,10 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 			const next = reduce(stateRef.current, action);
 			stateRef.current = next;
 			replace(next);
-			if (navigate && next.focused && next.focused !== routedRef.current) {
-				goToRoom(router, next.focused);
+			// A thread pane leaves the address alone, so the room it belongs to is not pulled back into focus.
+			const { rid, tmid } = parseView(next.focused ?? '');
+			if (navigate && next.focused && !tmid && rid !== routedRef.current) {
+				goToRoom(router, rid);
 			}
 		},
 		[router],
@@ -176,6 +179,7 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 			onSplit: (rid, where: Exclude<Placement, 'tab'>) => apply({ type: 'place', view: rid, beside: rid, where }),
 			onArrange: (mode) => apply({ type: 'arrange', mode }),
 			onEqualize: () => apply({ type: 'equalize' }),
+			onPopOut: (rid, tmid) => apply({ type: 'place', view: threadView(rid, tmid), beside: rid, where: 'right' }),
 		}),
 		[apply],
 	);

@@ -1,25 +1,29 @@
-import { Box, IconButton } from '@rocket.chat/fuselage';
+import { Box, Icon, IconButton } from '@rocket.chat/fuselage';
 import { GenericMenu } from '@rocket.chat/ui-client';
 import type { DragEvent, MouseEvent } from 'react';
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import { PaneContext } from './PaneContext';
 import PaneRoom from './PaneRoom';
+import PaneThread from './PaneThread';
 import type { Arrangement, Group, Placement } from './layout';
+import { parseView } from './views';
 import { RoomIcon } from '../../../components/RoomIcon';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
 import { Rooms, Subscriptions } from '../../../stores';
 
 export const VIEW_DRAG_TYPE = 'application/x-rocketchat-pane-view';
 
-const useTab = (rid: string) => {
+const useTab = (view: string) => {
+	const { rid, tmid } = parseView(view);
 	const subscription = Subscriptions.use((state) => state.find((record) => record.rid === rid));
 	const room = Rooms.use((state) => state.get(rid));
 	const source = subscription ?? room;
 
 	return {
 		room,
-		name: source ? roomCoordinator.getRoomName(source.t, source) || rid : rid,
+		thread: !!tmid,
+		name: `${tmid ? 'Thread in ' : ''}${source ? roomCoordinator.getRoomName(source.t, source) || rid : rid}`,
 		unread: subscription?.unread ?? 0,
 	};
 };
@@ -32,7 +36,7 @@ type TabProps = {
 };
 
 const Tab = ({ rid, active, onActivate, onClose }: TabProps) => {
-	const { room, name, unread } = useTab(rid);
+	const { room, name, unread, thread } = useTab(rid);
 
 	const handleDragStart = (event: DragEvent<HTMLElement>) => {
 		event.dataTransfer.setData(VIEW_DRAG_TYPE, rid);
@@ -59,7 +63,7 @@ const Tab = ({ rid, active, onActivate, onClose }: TabProps) => {
 				borderInlineEnd: '1px solid var(--rcx-color-stroke-extra-light, rgba(0,0,0,.1))',
 			}}
 		>
-			{room && <RoomIcon room={room} />}
+			{thread ? <Icon name='thread' size='x16' /> : room && <RoomIcon room={room} />}
 			<Box is='span' withTruncatedText fontScale='p2' title={name}>
 				{name}
 			</Box>
@@ -86,12 +90,20 @@ const Tab = ({ rid, active, onActivate, onClose }: TabProps) => {
 	);
 };
 
+const PaneView = ({ view, width, onClose }: { view: string; width: number; onClose: (views: string[]) => void }) => {
+	const { rid, tmid } = parseView(view);
+	const close = useCallback(() => onClose([view]), [onClose, view]);
+
+	return tmid ? <PaneThread rid={rid} tmid={tmid} width={width} onClose={close} /> : <PaneRoom rid={rid} />;
+};
+
 export type GroupActions = {
 	onFocus: (rid: string) => void;
 	onClose: (rids: string[]) => void;
 	onSplit: (rid: string, where: Exclude<Placement, 'tab'>) => void;
 	onArrange: (mode: Arrangement) => void;
 	onEqualize: () => void;
+	onPopOut: (rid: string, tmid: string) => void;
 };
 
 type PaneGroupProps = {
@@ -103,8 +115,12 @@ type PaneGroupProps = {
 };
 
 const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps) => {
-	const pane = useMemo(() => ({ focused, width }), [focused, width]);
-	const { onFocus, onClose, onSplit, onArrange, onEqualize } = actions;
+	const { onFocus, onClose, onSplit, onArrange, onEqualize, onPopOut } = actions;
+	const active = group.active;
+	const pane = useMemo(
+		() => ({ focused, width, popOut: (tmid: string) => onPopOut(parseView(active).rid, tmid) }),
+		[focused, width, active, onPopOut],
+	);
 
 	const items = [
 		...(group.views.length > 1
@@ -163,7 +179,9 @@ const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps)
 				style={{
 					flexShrink: 0,
 					height: 28,
-					boxShadow: focused ? 'inset 0 -2px 0 var(--rcx-color-font-info, #095ad2)' : 'inset 0 -1px 0 var(--rcx-color-stroke-extra-light, rgba(0,0,0,.1))',
+					boxShadow: focused
+						? 'inset 0 -2px 0 var(--rcx-color-font-info, #095ad2)'
+						: 'inset 0 -1px 0 var(--rcx-color-stroke-extra-light, rgba(0,0,0,.1))',
 				}}
 			>
 				<Box display='flex' alignItems='stretch' style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden' }}>
@@ -175,7 +193,7 @@ const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps)
 			</Box>
 			<Box display='flex' flexGrow={1} minHeight={0}>
 				<PaneContext.Provider value={pane}>
-					<PaneRoom key={group.active} rid={group.active} />
+					<PaneView key={group.active} view={group.active} width={width} onClose={onClose} />
 				</PaneContext.Provider>
 			</Box>
 		</Box>

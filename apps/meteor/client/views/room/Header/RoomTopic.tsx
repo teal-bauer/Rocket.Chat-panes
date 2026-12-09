@@ -11,6 +11,22 @@ export type RoomTopicProps = {
 	room: IRoom;
 };
 
+const kindOf = (room: IRoom): string => {
+	if (room.prid) {
+		return 'Discussion';
+	}
+	if (isTeamRoom(room)) {
+		return isPrivateRoom(room) ? 'Private team' : 'Team';
+	}
+	if (room.t === 'd') {
+		return (room.uids?.length ?? 0) > 2 ? 'Group conversation' : 'Direct message';
+	}
+	if (room.t === 'l') {
+		return 'Omnichannel';
+	}
+	return isPrivateRoom(room) ? 'Private channel' : 'Channel';
+};
+
 const RoomTopic = ({ room }: RoomTopicProps) => {
 	const t = useTranslation();
 	const canEdit = useCanEditRoom(room);
@@ -26,9 +42,9 @@ const RoomTopic = ({ room }: RoomTopicProps) => {
 
 	// A pane has no room name in its header (the tab carries it), so without a topic it says what the room is instead.
 	if (!topic && !canEditTopic) {
-		return inPane && room.usersCount ? (
+		return inPane ? (
 			<Box color='hint' withTruncatedText>
-				{room.usersCount} {t('Members')}
+				{[kindOf(room), room.usersCount && room.t !== 'd' ? `${room.usersCount} ${t('Members')}` : undefined].filter(Boolean).join(' · ')}
 			</Box>
 		) : null;
 	}

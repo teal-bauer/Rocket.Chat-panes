@@ -45,7 +45,9 @@ export function reduce(state: WorkspaceState, action: WorkspaceAction): Workspac
 		case 'open':
 			return { layout: openInPane(layout, focused, action.view), focused: action.view };
 		case 'focus':
-			return layout && allViews(layout).includes(action.view) ? { layout: openInPane(layout, focused, action.view), focused: action.view } : state;
+			return layout && allViews(layout).includes(action.view)
+				? { layout: openInPane(layout, focused, action.view), focused: action.view }
+				: state;
 		case 'close': {
 			if (!layout) {
 				return state;

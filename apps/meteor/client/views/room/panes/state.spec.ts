@@ -7,7 +7,10 @@ const views = (state: WorkspaceState) => allViews(state.layout);
 
 describe('workspace state', () => {
 	it('opens the first room, then replaces what the focused pane shows', () => {
-		const state = run([{ type: 'open', view: 'a' }, { type: 'open', view: 'b' }]);
+		const state = run([
+			{ type: 'open', view: 'a' },
+			{ type: 'open', view: 'b' },
+		]);
 
 		expect(views(state)).toEqual(['b']);
 		expect(state.focused).toBe('b');
@@ -42,8 +45,24 @@ describe('workspace state', () => {
 			{ type: 'place', view: 'c', beside: 'a', where: 'right' },
 		]);
 
-		expect(run([{ type: 'focus', view: 'b' }, { type: 'close', views: ['b'] }], tabbed).focused).toBe('a');
-		expect(run([{ type: 'focus', view: 'c' }, { type: 'close', views: ['c'] }], tabbed).focused).toBe('b');
+		expect(
+			run(
+				[
+					{ type: 'focus', view: 'b' },
+					{ type: 'close', views: ['b'] },
+				],
+				tabbed,
+			).focused,
+		).toBe('a');
+		expect(
+			run(
+				[
+					{ type: 'focus', view: 'c' },
+					{ type: 'close', views: ['c'] },
+				],
+				tabbed,
+			).focused,
+		).toBe('b');
 	});
 
 	it('keeps focus when another room closes, and ends empty when the last one does', () => {

@@ -11,7 +11,9 @@ import type { RoomToolboxBaseAction } from './processRoomActions';
 import { useRoom } from '../../../contexts/RoomContext';
 import { usePane } from '../../../panes/PaneContext';
 
+// A room with a topic gives the toolbox less of the header; one without can show its actions sooner.
 const TOOLBOX_EXPANDED_PANE_WIDTH = 900;
+const TOOLBOX_EXPANDED_PANE_WIDTH_WITHOUT_TOPIC = 520;
 
 type MenuSection = {
 	id: string;
@@ -43,8 +45,9 @@ export const useRoomToolboxActions = ({ actions, openTab }: Pick<RoomToolboxCont
 	const { roomToolboxExpanded: layoutExpanded } = useLayout();
 	// Panes are narrower than the window, so a pane keeps the actions in the menu until it has room for them.
 	const paneWidth = usePane()?.width;
-	const roomToolboxExpanded = layoutExpanded && (paneWidth === undefined || paneWidth >= TOOLBOX_EXPANDED_PANE_WIDTH);
 	const room = useRoom();
+	const expandedFrom = room.topic ? TOOLBOX_EXPANDED_PANE_WIDTH : TOOLBOX_EXPANDED_PANE_WIDTH_WITHOUT_TOPIC;
+	const roomToolboxExpanded = layoutExpanded && (paneWidth === undefined || paneWidth >= expandedFrom);
 	const isLayoutPreviewEnabled = useFeaturePreview('roomToolboxLayout');
 
 	const layoutSettingJSON = useSetting('Room_Toolbox_Layout', '');
@@ -106,10 +109,12 @@ export const useRoomToolboxActions = ({ actions, openTab }: Pick<RoomToolboxCont
 	const normalActions = actions.filter((action) => !action.featured && action.type !== 'apps');
 	const featuredActions = actions.filter((action) => action.featured);
 	const appsActions = actions.filter((action) => action.type === 'apps');
-	const visibleActions = !roomToolboxExpanded ? [] : normalActions.slice(0, 6);
+	// Threads stay one click away in a pane, however narrow it is.
+	const pinnedThreads = paneWidth !== undefined && !roomToolboxExpanded ? normalActions.filter((action) => action.id === 'thread') : [];
+	const visibleActions = !roomToolboxExpanded ? pinnedThreads : normalActions.slice(0, 6);
 
 	const hiddenActions = (!roomToolboxExpanded ? actions : [...appsActions, ...normalActions.slice(6)])
-		.filter((item) => !item.disabled && !item.featured)
+		.filter((item) => !item.disabled && !item.featured && !pinnedThreads.includes(item))
 		.map((item) => ({
 			content: t(item.title),
 			onClick:

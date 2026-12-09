@@ -1,28 +1,62 @@
 import type { Layout, Split } from './layout';
-import { activateView, allViews, arrange, equalize, group, groupOf, groups, normalize, openInPane, parseLayout, placeAtEdge, placeBetween, placeView, project, removeView, resizeSplit } from './layout';
+import {
+	activateView,
+	allViews,
+	arrange,
+	equalize,
+	group,
+	groupOf,
+	groups,
+	normalize,
+	openInPane,
+	parseLayout,
+	placeAtEdge,
+	placeBetween,
+	placeView,
+	project,
+	removeView,
+	resizeSplit,
+} from './layout';
 
 const minimum = { width: 300, height: 200 };
 const screen = { x: 0, y: 0, width: 1200, height: 800 };
 
 const names = (layout: Layout | undefined): string =>
-	!layout ? '-' : layout.type === 'group' ? `[${layout.views.join(',')}]` : `${layout.axis === 'row' ? 'row' : 'col'}(${layout.children.map(names).join(' ')})`;
+	!layout
+		? '-'
+		: layout.type === 'group'
+			? `[${layout.views.join(',')}]`
+			: `${layout.axis === 'row' ? 'row' : 'col'}(${layout.children.map(names).join(' ')})`;
 
-const sizesOf = (layout: Layout | undefined) => (layout?.type === 'split' ? layout.sizes.map((size) => Math.round(size * 1000) / 1000) : []);
+const sizesOf = (layout: Layout | undefined) =>
+	layout?.type === 'split' ? layout.sizes.map((size) => Math.round(size * 1000) / 1000) : [];
 
 describe('panes layout', () => {
 	it('replaces repeated ids when restoring a layout', () => {
-		const restored = parseLayout({ type: 'split', id: 'split:0', axis: 'row', sizes: [0.5, 0.5], children: [
-			{ type: 'group', id: 'group:0', views: ['a'], active: 'a' },
-			{ type: 'group', id: 'group:0', views: ['b'], active: 'b' },
-		] }) as Split;
+		const restored = parseLayout({
+			type: 'split',
+			id: 'split:0',
+			axis: 'row',
+			sizes: [0.5, 0.5],
+			children: [
+				{ type: 'group', id: 'group:0', views: ['a'], active: 'a' },
+				{ type: 'group', id: 'group:0', views: ['b'], active: 'b' },
+			],
+		}) as Split;
 		expect(new Set(restored.children.map((child) => child.id)).size).toBe(2);
 	});
 
 	it('does not reuse the ids of a restored layout', () => {
-		const restored = parseLayout({ type: 'split', id: 'split:0', axis: 'row', sizes: [0.5, 0.5], children: [
-			{ type: 'group', id: 'group:0', views: ['a'], active: 'a' },
-			{ type: 'group', id: 'group:1', views: ['b'], active: 'b' },
-		] });
+		const restored = parseLayout({
+			type: 'split',
+			id: 'split:0',
+			axis: 'row',
+			sizes: [0.5, 0.5],
+			children: [
+				{ type: 'group', id: 'group:0', views: ['a'], active: 'a' },
+				{ type: 'group', id: 'group:1', views: ['b'], active: 'b' },
+			],
+		});
 		const next = placeView(restored, 'c', 'b', 'tab');
 		expect(groups(next as Layout).map((item) => item.views)).toEqual([['a'], ['b', 'c']]);
 		expect(new Set([group(['x']).id, group(['y']).id]).size).toBe(2);

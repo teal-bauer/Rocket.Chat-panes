@@ -54,6 +54,10 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 	});
 
 	const closeTab = useStableCallback(() => {
+		if (pane?.thread) {
+			return pane.thread.close();
+		}
+
 		if (pane) {
 			return setPaneTab({});
 		}

@@ -26,7 +26,8 @@ export const groups = (layout: Layout): Group[] => (layout.type === 'group' ? [l
 
 export const allViews = (layout: Layout | undefined): string[] => (layout ? groups(layout).flatMap((item) => item.views) : []);
 
-export const groupOf = (layout: Layout | undefined, view: string): Group | undefined => groups(layout ?? group([], '')).find((item) => item.views.includes(view));
+export const groupOf = (layout: Layout | undefined, view: string): Group | undefined =>
+	groups(layout ?? group([], '')).find((item) => item.views.includes(view));
 
 const axisOf = (placement: Exclude<Placement, 'tab'>): Axis => (placement === 'left' || placement === 'right' ? 'row' : 'column');
 const comesFirst = (placement: Exclude<Placement, 'tab'>) => placement === 'left' || placement === 'above';
@@ -311,7 +312,10 @@ export function project(layout: Layout, bounds: Bounds, minimum: Minimum, prefer
 		const extent = horizontal ? box.width : box.height;
 		if (narrow || minimumAlong(node, node.axis, minimum) > extent) {
 			const views = allViews(node);
-			visible.push({ group: { type: 'group', id: node.id, views, active: preferred && views.includes(preferred) ? preferred : views[0] }, bounds: box });
+			visible.push({
+				group: { type: 'group', id: node.id, views, active: preferred && views.includes(preferred) ? preferred : views[0] },
+				bounds: box,
+			});
 			return;
 		}
 		const sizes = pixelSizes(
@@ -321,7 +325,9 @@ export function project(layout: Layout, bounds: Bounds, minimum: Minimum, prefer
 		);
 		let offset = 0;
 		node.children.forEach((child, index) => {
-			const childBox = horizontal ? { ...box, x: box.x + offset, width: sizes[index] } : { ...box, y: box.y + offset, height: sizes[index] };
+			const childBox = horizontal
+				? { ...box, x: box.x + offset, width: sizes[index] }
+				: { ...box, y: box.y + offset, height: sizes[index] };
 			offset += sizes[index];
 			visit(child, childBox);
 			if (index < node.children.length - 1) {
@@ -330,7 +336,9 @@ export function project(layout: Layout, bounds: Bounds, minimum: Minimum, prefer
 					index,
 					axis: node.axis,
 					extent,
-					bounds: horizontal ? { x: box.x + offset, y: box.y, width: 0, height: box.height } : { x: box.x, y: box.y + offset, width: box.width, height: 0 },
+					bounds: horizontal
+						? { x: box.x + offset, y: box.y, width: 0, height: box.height }
+						: { x: box.x, y: box.y + offset, width: box.width, height: 0 },
 				});
 			}
 		});
@@ -353,17 +361,39 @@ const claimId = (id: string, prefix: string, seen: Set<string>): string => {
 
 /** Ids come from storage and may repeat (older builds reused them across reloads), so a repeated id is replaced. */
 function parseNode(value: unknown, seen: Set<string>): Layout | undefined {
-	const node = value as { type?: string; id?: string; views?: unknown; active?: unknown; axis?: unknown; children?: unknown; sizes?: unknown } | null;
+	const node = value as {
+		type?: string;
+		id?: string;
+		views?: unknown;
+		active?: unknown;
+		axis?: unknown;
+		children?: unknown;
+		sizes?: unknown;
+	} | null;
 	if (!node || typeof node !== 'object') {
 		return undefined;
 	}
 	if (node.type === 'group') {
 		const views = node.views;
-		return Array.isArray(views) && views.every((view) => typeof view === 'string') && typeof node.active === 'string' && typeof node.id === 'string'
-			? normalize({ type: 'group', id: claimId(node.id, 'group', seen), views, active: views.includes(node.active) ? node.active : views[0] })
+		return Array.isArray(views) &&
+			views.every((view) => typeof view === 'string') &&
+			typeof node.active === 'string' &&
+			typeof node.id === 'string'
+			? normalize({
+					type: 'group',
+					id: claimId(node.id, 'group', seen),
+					views,
+					active: views.includes(node.active) ? node.active : views[0],
+				})
 			: undefined;
 	}
-	if (node.type === 'split' && Array.isArray(node.children) && Array.isArray(node.sizes) && (node.axis === 'row' || node.axis === 'column') && typeof node.id === 'string') {
+	if (
+		node.type === 'split' &&
+		Array.isArray(node.children) &&
+		Array.isArray(node.sizes) &&
+		(node.axis === 'row' || node.axis === 'column') &&
+		typeof node.id === 'string'
+	) {
 		const id = claimId(node.id, 'split', seen);
 		const children = node.children.map((child) => parseNode(child, seen));
 		if (children.some((child) => !child) || node.sizes.length !== children.length) {

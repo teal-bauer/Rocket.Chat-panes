@@ -27,6 +27,7 @@ import { useThreadMainMessageQuery } from './hooks/useThreadMainMessageQuery';
 import { useToggleFollowingThreadMutation } from './hooks/useToggleFollowingThreadMutation';
 import { useGoToThreadList } from '../../hooks/useGoToThreadList';
 import ChatProvider from '../../providers/ChatProvider';
+import { usePane } from '../../panes/PaneContext';
 
 export type ThreadProps = {
 	tmid: IMessage['_id'];
@@ -35,6 +36,7 @@ export type ThreadProps = {
 const Thread = ({ tmid }: ThreadProps) => {
 	const goToThreadList = useGoToThreadList({ replace: true });
 	const { closeTab } = useRoomToolbox();
+	const pane = usePane();
 
 	const mainMessageQueryResult = useThreadMainMessageQuery(tmid, {
 		onDelete: () => {
@@ -48,7 +50,9 @@ const Thread = ({ tmid }: ThreadProps) => {
 	`);
 	const dispatchToastMessage = useToastMessageDispatch();
 
-	const canExpand = useLayoutContextualBarExpanded();
+	// In a pane the thread is not laid over the room: expanding moves it into a pane of its own.
+	const canPopOut = !!pane?.popOut;
+	const canExpand = useLayoutContextualBarExpanded() && !pane;
 	const [expanded, setExpanded] = useLocalStorage('expand-threads', false);
 
 	const uid = useUserId();
@@ -68,6 +72,11 @@ const Thread = ({ tmid }: ThreadProps) => {
 	};
 
 	const handleToggleExpand = () => {
+		if (pane?.popOut) {
+			pane.popOut(tmid);
+			closeTab();
+			return;
+		}
 		setExpanded((expanded) => !expanded);
 	};
 
@@ -117,15 +126,15 @@ const Thread = ({ tmid }: ThreadProps) => {
 			overflow='hidden'
 		>
 			<ContextualbarHeader>
-				<ContextualbarBack onClick={handleGoBack} />
+				{!pane?.thread && <ContextualbarBack onClick={handleGoBack} />}
 				{(mainMessageQueryResult.isLoading && <Skeleton width='100%' />) ||
 					(mainMessageQueryResult.isSuccess && <ThreadTitle mainMessage={mainMessageQueryResult.data} />) ||
 					null}
 				<ContextualbarActions>
-					{canExpand && (
+					{(canExpand || canPopOut) && (
 						<ContextualbarAction
-							name={expanded ? 'arrow-collapse' : 'arrow-expand'}
-							title={expanded ? t('Collapse') : t('Expand')}
+							name={expanded && !pane ? 'arrow-collapse' : 'arrow-expand'}
+							title={expanded && !pane ? t('Collapse') : t('Expand')}
 							onClick={handleToggleExpand}
 						/>
 					)}
@@ -148,6 +157,15 @@ const Thread = ({ tmid }: ThreadProps) => {
 				null}
 		</Box>
 	);
+
+	// A pane of its own is the whole surface, so there is no contextual bar to size.
+	if (pane?.thread) {
+		return (
+			<Box flexGrow={1} position='relative' width='full'>
+				{threadContent}
+			</Box>
+		);
+	}
 
 	return (
 		<ContextualbarDialog>
