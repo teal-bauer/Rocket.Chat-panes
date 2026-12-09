@@ -1,9 +1,10 @@
 import { Box } from '@rocket.chat/fuselage';
 import { useUser } from '@rocket.chat/ui-contexts';
 
+import NavBarControlsSection from '../navbar/NavBarControls/NavBarControlsSection';
 import { UserMenu } from '../navbar/NavBarSettingsToolbar';
 
-/** The signed-in user and their menu, at the bottom of the sidebar. */
+/** The signed-in user and their menu at the bottom of the sidebar, with the workspace controls beside them. */
 const SidebarUser = () => {
 	const user = useUser();
 
@@ -14,7 +15,7 @@ const SidebarUser = () => {
 	return (
 		<Box display='flex' alignItems='center' flexShrink={0} paddingBlock={8} paddingInline={12} style={{ gap: 8 }}>
 			<UserMenu user={user} placement='top-start' />
-			<Box display='flex' flexDirection='column' minWidth={0}>
+			<Box display='flex' flexDirection='column' minWidth={0} flexGrow={1}>
 				<Box withTruncatedText fontScale='p2b'>
 					{user.name || user.username}
 				</Box>
@@ -24,6 +25,7 @@ const SidebarUser = () => {
 					</Box>
 				)}
 			</Box>
+			<NavBarControlsSection />
 		</Box>
 	);
 };

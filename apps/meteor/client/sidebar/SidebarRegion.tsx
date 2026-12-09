@@ -4,6 +4,7 @@ import { Box, NavBarItem } from '@rocket.chat/fuselage';
 import { useLayout } from '@rocket.chat/ui-contexts';
 import type { PointerEvent } from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import tinykeys from 'tinykeys';
 
 import Sidebar from './Sidebar';
@@ -12,20 +13,33 @@ import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, setSidebarLayout, toggleSidebar, 
 const RAIL = 40;
 
 const SidebarRegion = () => {
+	const { t } = useTranslation();
 	const { sidebar } = useLayout();
 	const { width, collapsed } = useSidebarLayout();
 	const region = useRef<HTMLElement>(null);
 	const [resizing, setResizing] = useState(false);
 	const customized = !sidebar.shouldToggle;
 
-	useEffect(() => tinykeys(window, { '$mod+Backslash': (event) => { event.preventDefault(); toggleSidebar(); } }), []);
+	useEffect(
+		() =>
+			tinykeys(window, {
+				'$mod+Backslash': (event) => {
+					event.preventDefault();
+					toggleSidebar();
+				},
+			}),
+		[],
+	);
 
 	const resize = (event: PointerEvent<HTMLElement>) => {
 		if (!event.currentTarget.hasPointerCapture(event.pointerId) || !region.current) {
 			return;
 		}
-		const left = region.current.getBoundingClientRect().left;
-		setSidebarLayout({ collapsed: false, width: Math.round(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, event.clientX - left))) });
+		const { left } = region.current.getBoundingClientRect();
+		setSidebarLayout({
+			collapsed: false,
+			width: Math.round(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, event.clientX - left))),
+		});
 	};
 
 	const sidebarMobileClass = css`
@@ -116,16 +130,32 @@ const SidebarRegion = () => {
 				].filter(Boolean)}
 				style={
 					customized && (collapsed || width)
-						? { width: collapsed ? RAIL : width, minWidth: collapsed ? RAIL : width, transition: resizing ? 'none' : 'width 0.15s, min-width 0.15s' }
+						? {
+								width: collapsed ? RAIL : width,
+								minWidth: collapsed ? RAIL : width,
+								transition: resizing ? 'none' : 'width 0.15s, min-width 0.15s',
+							}
 						: undefined
 				}
 			>
-				<Box display='flex' flexDirection='column' width='full' height='full' style={{ overflow: 'hidden', visibility: collapsed && customized ? 'hidden' : undefined }}>
+				<Box
+					display='flex'
+					flexDirection='column'
+					width='full'
+					height='full'
+					style={{ overflow: 'hidden', visibility: collapsed && customized ? 'hidden' : undefined }}
+				>
 					<Sidebar />
 				</Box>
 				{customized && collapsed && (
 					<Box position='absolute' style={{ top: 6, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
-						<NavBarItem icon='sidebar' size='small' title='Show the sidebar (Ctrl/Cmd+\\)' aria-pressed={false} onClick={toggleSidebar} />
+						<NavBarItem
+							icon='sidebar'
+							size='small'
+							title={`${t('Sidebar_show')} (Ctrl/Cmd+\\)`}
+							aria-pressed={false}
+							onClick={toggleSidebar}
+						/>
 					</Box>
 				)}
 				{customized && (
@@ -133,8 +163,8 @@ const SidebarRegion = () => {
 						role='separator'
 						tabIndex={0}
 						aria-orientation='vertical'
-						aria-label='Resize sidebar'
-						title='Drag to resize, double-click to hide or show'
+						aria-label={t('Sidebar_resize')}
+						title={t('Sidebar_resize_hint')}
 						onDoubleClick={toggleSidebar}
 						onPointerDown={(event: PointerEvent<HTMLElement>) => {
 							event.currentTarget.setPointerCapture(event.pointerId);
@@ -146,10 +176,22 @@ const SidebarRegion = () => {
 							const current = region.current?.getBoundingClientRect().width ?? SIDEBAR_MIN_WIDTH;
 							if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
 								event.preventDefault();
-								setSidebarLayout({ collapsed: false, width: Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, current + (event.key === 'ArrowLeft' ? -16 : 16))) });
+								setSidebarLayout({
+									collapsed: false,
+									width: Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, current + (event.key === 'ArrowLeft' ? -16 : 16))),
+								});
 							}
 						}}
-						style={{ position: 'absolute', top: 0, right: -3, width: 6, height: '100%', zIndex: 10, cursor: 'col-resize', touchAction: 'none' }}
+						style={{
+							position: 'absolute',
+							top: 0,
+							right: -3,
+							width: 6,
+							height: '100%',
+							zIndex: 10,
+							cursor: 'col-resize',
+							touchAction: 'none',
+						}}
 					/>
 				)}
 			</Box>

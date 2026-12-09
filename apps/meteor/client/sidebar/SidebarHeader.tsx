@@ -1,11 +1,10 @@
-import { Box, NavBar, NavBarGroup, NavBarItem } from '@rocket.chat/fuselage';
+import { NavBar, NavBarGroup, NavBarItem } from '@rocket.chat/fuselage';
 import { useRouter } from '@rocket.chat/ui-contexts';
 import { useTranslation } from 'react-i18next';
 
-import NavBarControlsSection from '../navbar/NavBarControls/NavBarControlsSection';
 import NavBarPagesSection from '../navbar/NavBarPagesSection';
 
-/** The top bar on desktop: it sits above the room list so the panes can use the full height. */
+/** The top bar on desktop: history and pages above the room list, so the panes can use the full height. */
 const SidebarHeader = () => {
 	const { t } = useTranslation();
 	const { navigate } = useRouter();
@@ -17,8 +16,6 @@ const SidebarHeader = () => {
 				<NavBarItem title={t('Forward_in_history')} onClick={() => navigate(1)} icon='chevron-left' size='small' />
 			</NavBarGroup>
 			<NavBarPagesSection />
-			<Box flexGrow={1} />
-			<NavBarControlsSection />
 		</NavBar>
 	);
 };

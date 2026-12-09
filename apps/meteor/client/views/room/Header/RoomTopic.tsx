@@ -4,27 +4,27 @@ import { Box } from '@rocket.chat/fuselage';
 import { useTranslation, useRouter, useRoomToolbox } from '@rocket.chat/ui-contexts';
 
 import MarkdownText from '../../../components/MarkdownText';
-import { usePane } from '../panes/PaneContext';
 import { useCanEditRoom } from '../contextualBar/Info/hooks/useCanEditRoom';
+import { usePane } from '../panes/PaneContext';
 
 export type RoomTopicProps = {
 	room: IRoom;
 };
 
-const kindOf = (room: IRoom): string => {
+const kindOf = (room: IRoom) => {
 	if (room.prid) {
 		return 'Discussion';
 	}
 	if (isTeamRoom(room)) {
-		return isPrivateRoom(room) ? 'Private team' : 'Team';
+		return isPrivateRoom(room) ? 'Private_Team' : 'Team';
 	}
 	if (room.t === 'd') {
-		return (room.uids?.length ?? 0) > 2 ? 'Group conversation' : 'Direct message';
+		return (room.uids?.length ?? 0) > 2 ? 'Group_conversation' : 'Direct_Message';
 	}
 	if (room.t === 'l') {
 		return 'Omnichannel';
 	}
-	return isPrivateRoom(room) ? 'Private channel' : 'Channel';
+	return isPrivateRoom(room) ? 'Private_Channel' : 'Channel';
 };
 
 const RoomTopic = ({ room }: RoomTopicProps) => {
@@ -44,7 +44,9 @@ const RoomTopic = ({ room }: RoomTopicProps) => {
 	if (!topic && !canEditTopic) {
 		return inPane ? (
 			<Box color='hint' withTruncatedText>
-				{[kindOf(room), room.usersCount && room.t !== 'd' ? `${room.usersCount} ${t('Members')}` : undefined].filter(Boolean).join(' · ')}
+				{[t(kindOf(room)), room.usersCount && room.t !== 'd' ? `${room.usersCount} ${t('Members')}` : undefined]
+					.filter(Boolean)
+					.join(' · ')}
 			</Box>
 		) : null;
 	}

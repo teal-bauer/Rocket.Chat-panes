@@ -1,9 +1,10 @@
 import { Box } from '@rocket.chat/fuselage';
 import type { CSSProperties, DragEvent } from 'react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { VIEW_DRAG_TYPE } from './PaneGroup';
 import type { Bounds, Divider, Placement, VisibleGroup } from './layout';
+import { VIEW_DRAG_TYPE } from './views';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
 import { Subscriptions } from '../../../stores';
 
@@ -48,21 +49,64 @@ const zoneOf = (event: DragEvent<HTMLElement>): Placement => {
 	if (x > 0.25 && x < 0.75 && y > 0.25 && y < 0.75) {
 		return 'tab';
 	}
-	const nearest = Math.min(x, 1 - x, y, 1 - y);
-	return nearest === x ? 'left' : nearest === 1 - x ? 'right' : nearest === y ? 'above' : 'below';
+	const distances: [Placement, number][] = [
+		['left', x],
+		['right', 1 - x],
+		['above', y],
+		['below', 1 - y],
+	];
+	return distances.reduce((nearest, candidate) => (candidate[1] < nearest[1] ? candidate : nearest))[0];
 };
 
-const highlightStyle = (where: Placement): CSSProperties => ({
+const previewStyle = (where: Placement): CSSProperties => ({
 	position: 'absolute',
-	background: 'var(--rcx-color-font-info, #095ad2)',
-	opacity: 0.25,
-	pointerEvents: 'none',
-	inset: 0,
+	inset: 6,
 	...(where === 'left' && { right: '50%' }),
 	...(where === 'right' && { left: '50%' }),
 	...(where === 'above' && { bottom: '50%' }),
 	...(where === 'below' && { top: '50%' }),
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	borderRadius: 8,
+	border: '2px solid var(--rcx-color-stroke-highlight)',
+	background: 'color-mix(in srgb, var(--rcx-color-stroke-highlight) 14%, transparent)',
+	pointerEvents: 'none',
+	transition: 'inset 0.12s ease-out',
 });
+
+const labelStyle: CSSProperties = {
+	padding: '4px 10px',
+	borderRadius: 6,
+	background: 'var(--rcx-color-stroke-highlight)',
+	color: 'var(--rcx-color-font-pure-white)',
+	whiteSpace: 'nowrap',
+	pointerEvents: 'none',
+};
+
+const stripStyle = (active: boolean): CSSProperties => ({
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	borderRadius: 6,
+	background: `color-mix(in srgb, var(--rcx-color-stroke-highlight) ${active ? 30 : 8}%, transparent)`,
+	boxShadow: active ? 'inset 0 0 0 2px var(--rcx-color-stroke-highlight)' : 'none',
+	overflow: 'visible',
+});
+
+const splitLabels = {
+	tab: 'Panes_Drop_tab',
+	left: 'Panes_Drop_split_left',
+	right: 'Panes_Drop_split_right',
+	above: 'Panes_Drop_split_above',
+	below: 'Panes_Drop_split_below',
+} as const;
+const edgeLabels = {
+	left: 'Panes_Drop_edge_left',
+	right: 'Panes_Drop_edge_right',
+	above: 'Panes_Drop_edge_above',
+	below: 'Panes_Drop_edge_below',
+} as const;
 
 const rect = ({ x, y, width, height }: Bounds): CSSProperties => ({ position: 'absolute', left: x, top: y, width, height });
 
@@ -75,6 +119,7 @@ type DropLayerProps = {
 
 /** Targets that cover the workspace while a room is dragged: each pane, the gaps between panes and the outer edges. */
 const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
+	const { t } = useTranslation();
 	const [hover, setHover] = useState<Drop | undefined>();
 
 	const target = (drop: Drop) => ({
@@ -96,6 +141,32 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 		},
 	});
 
+	// Where a new pane would land for a drop between panes or on an outer edge: a band the size of its future share.
+	const band = ((): { bounds: Bounds; label: string } | undefined => {
+		if (hover?.kind === 'edge') {
+			const across = hover.where === 'left' || hover.where === 'right';
+			const share = (across ? size.width : size.height) / (visible.length + 1);
+			const bounds = {
+				x: hover.where === 'right' ? size.width - share : 0,
+				y: hover.where === 'below' ? size.height - share : 0,
+				width: across ? share : size.width,
+				height: across ? size.height : share,
+			};
+			return { bounds, label: t(edgeLabels[hover.where]) };
+		}
+		if (hover?.kind === 'between') {
+			const divider = dividers.find((item) => item.split.id === hover.splitId && item.index + 1 === hover.index);
+			if (!divider) {
+				return undefined;
+			}
+			const share = divider.extent / (divider.split.children.length + 1);
+			const { x, y, width, height } = divider.bounds;
+			const bounds = divider.axis === 'row' ? { x: x - share / 2, y, width: share, height } : { x, y: y - share / 2, width, height: share };
+			return { bounds, label: t('Panes_Drop_between') };
+		}
+		return undefined;
+	})();
+
 	const edges: { where: Exclude<Placement, 'tab'>; style: CSSProperties }[] = [
 		{ where: 'left', style: { left: 0, top: 0, width: STRIP, height: size.height } },
 		{ where: 'right', style: { right: 0, top: 0, width: STRIP, height: size.height } },
@@ -110,7 +181,13 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 				const active = hover?.kind === 'group' && hover.groupId === group.id ? hover.where : undefined;
 				return (
 					<Box key={group.id} style={rect(bounds)} {...target(drop)}>
-						{active && <Box style={highlightStyle(active)} />}
+						{active && (
+							<Box style={previewStyle(active)}>
+								<Box fontScale='p2m' style={labelStyle}>
+									{t(splitLabels[active])}
+								</Box>
+							</Box>
+						)}
 					</Box>
 				);
 			})}
@@ -129,8 +206,7 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 							...(horizontal
 								? { left: box.x - STRIP / 2, top: box.y, width: STRIP, height: box.height }
 								: { left: box.x, top: box.y - STRIP / 2, width: box.width, height: STRIP }),
-							background: active ? 'var(--rcx-color-font-info, #095ad2)' : 'rgba(9, 90, 210, 0.12)',
-							opacity: active ? 0.7 : 1,
+							...stripStyle(active),
 						}}
 						{...target(drop)}
 					/>
@@ -146,13 +222,21 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 							position: 'absolute',
 							zIndex: 2,
 							...style,
-							background: active ? 'var(--rcx-color-font-info, #095ad2)' : 'rgba(9, 90, 210, 0.12)',
-							opacity: active ? 0.7 : 1,
+							...stripStyle(active),
 						}}
 						{...target({ kind: 'edge', where })}
 					/>
 				);
 			})}
+			{band && (
+				<Box style={{ ...rect(band.bounds), zIndex: 3, pointerEvents: 'none', padding: 6 }}>
+					<Box style={{ ...previewStyle('tab'), inset: 6 }}>
+						<Box fontScale='p2m' style={labelStyle}>
+							{band.label}
+						</Box>
+					</Box>
+				</Box>
+			)}
 		</Box>
 	);
 };

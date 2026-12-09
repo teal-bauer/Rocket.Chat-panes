@@ -3,25 +3,26 @@ import { Box } from '@rocket.chat/fuselage';
 import { useResizeObserver } from '@rocket.chat/fuselage-hooks';
 import type { To } from '@rocket.chat/ui-contexts';
 import { useRouter, useUserId } from '@rocket.chat/ui-contexts';
-import type { KeyboardEvent, PointerEvent } from 'react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import DividerHandle from './DividerHandle';
 import type { Drop } from './DropLayer';
 import DropLayer, { isRoomDrag } from './DropLayer';
 import type { GroupActions } from './PaneGroup';
 import PaneGroup from './PaneGroup';
-import type { Divider, Placement } from './layout';
 import { paneCommands, publishPaneSummary } from './bus';
+import type { Divider, Placement } from './layout';
 import { allViews, project } from './layout';
 import type { WorkspaceAction } from './state';
 import { loadState, reduce, storageKey } from './state';
+import { parseView, threadView } from './views';
 import { LegacyRoomManager } from '../../../lib/LegacyRoomManager';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
 import { Rooms, Subscriptions } from '../../../stores';
 import RoomOpener from '../RoomOpener';
 import RoomSkeleton from '../RoomSkeleton';
 import { useOpenRoom } from '../hooks/useOpenRoom';
-import { parseView, threadView } from './views';
 
 const MINIMUM = { width: 320, height: 220 };
 const NARROW = 640;
@@ -34,56 +35,12 @@ const goToRoom = (router: ReturnType<typeof useRouter>, rid: string) => {
 	}
 };
 
-const DividerHandle = ({ divider, onResize }: { divider: Divider; onResize: (divider: Divider, pixels: number) => void }) => {
-	const horizontal = divider.axis === 'row';
-	const last = useRef(0);
-	const point = (event: PointerEvent) => (horizontal ? event.clientX : event.clientY);
-
-	const handleKey = (event: KeyboardEvent) => {
-		const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
-		const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
-		if (event.key === back || event.key === forward) {
-			event.preventDefault();
-			onResize(divider, (event.key === back ? -1 : 1) * divider.extent * 0.02);
-		}
-	};
-
-	return (
-		<Box
-			role='separator'
-			tabIndex={0}
-			aria-orientation={horizontal ? 'vertical' : 'horizontal'}
-			data-divider={`${divider.split.id}:${divider.index}`}
-			onKeyDown={handleKey}
-			onPointerDown={(event: PointerEvent<HTMLElement>) => {
-				event.currentTarget.setPointerCapture(event.pointerId);
-				last.current = point(event);
-			}}
-			onPointerMove={(event: PointerEvent<HTMLElement>) => {
-				if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-					onResize(divider, point(event) - last.current);
-					last.current = point(event);
-				}
-			}}
-			style={{
-				position: 'absolute',
-				zIndex: 5,
-				touchAction: 'none',
-				cursor: horizontal ? 'col-resize' : 'row-resize',
-				background: `linear-gradient(var(--rcx-color-stroke-light, #cbced1), var(--rcx-color-stroke-light, #cbced1)) center / ${horizontal ? '1px 100%' : '100% 1px'} no-repeat`,
-				...(horizontal
-					? { left: divider.bounds.x - 3, top: divider.bounds.y, width: 6, height: divider.bounds.height }
-					: { left: divider.bounds.x, top: divider.bounds.y - 3, width: divider.bounds.width, height: 6 }),
-			}}
-		/>
-	);
-};
-
 type WorkspaceProps = { type: RoomType; reference: string };
 
 /** The rooms of a workspace in panes. The route names the room that has focus; every pane is a room opened by id. */
 const Workspace = ({ type, reference }: WorkspaceProps) => {
 	const router = useRouter();
+	const { t } = useTranslation();
 	const userId = useUserId();
 	const routed = useOpenRoom({ type, reference });
 	const routedRid = routed.data?.rid;
@@ -224,7 +181,7 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 			{projection && dragging && <DropLayer visible={projection.visible} dividers={projection.dividers} size={size} onDrop={handleDrop} />}
 			{!layout && (
 				<Box display='flex' width='full' height='full' alignItems='center' justifyContent='center' color='hint' fontScale='p2'>
-					Open a room from the sidebar.
+					{t('Panes_Empty')}
 				</Box>
 			)}
 		</Box>

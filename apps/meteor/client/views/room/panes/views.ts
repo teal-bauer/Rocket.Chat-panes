@@ -1,3 +1,5 @@
+export const VIEW_DRAG_TYPE = 'application/x-rocketchat-pane-view';
+
 /** A pane shows a room, or one thread of a room; a thread's view id carries both ids. */
 const THREAD_PREFIX = 'thread:';
 

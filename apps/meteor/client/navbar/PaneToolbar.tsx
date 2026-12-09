@@ -1,5 +1,6 @@
 import { Box, Button, ButtonGroup } from '@rocket.chat/fuselage';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { paneCommands, usePaneSummary } from '../views/room/panes/bus';
 import type { Arrangement } from '../views/room/panes/layout';
@@ -38,16 +39,17 @@ const icons: Record<Arrangement | 'equalize', ReactNode> = {
 	),
 };
 
-const buttons: { mode: Arrangement | 'equalize'; title: string }[] = [
-	{ mode: 'columns', title: 'Columns: put every open room side by side' },
-	{ mode: 'rows', title: 'Rows: stack every open room' },
-	{ mode: 'grid', title: 'Grid: tile every open room' },
-	{ mode: 'tabs', title: 'Tabs: gather every open room in one pane' },
-	{ mode: 'equalize', title: 'Equalize: give every pane an equal share' },
-];
+const buttons = [
+	{ mode: 'columns', title: 'Panes_Arrange_columns' },
+	{ mode: 'rows', title: 'Panes_Arrange_rows' },
+	{ mode: 'grid', title: 'Panes_Arrange_grid' },
+	{ mode: 'tabs', title: 'Panes_Arrange_tabs' },
+	{ mode: 'equalize', title: 'Panes_Equalize' },
+] as const;
 
 /** Buttons that arrange the open rooms; there is nothing to arrange with fewer than two. */
 const PaneToolbar = () => {
+	const { t } = useTranslation();
 	const { views, panes } = usePaneSummary();
 
 	if (views < 2) {
@@ -56,15 +58,15 @@ const PaneToolbar = () => {
 
 	return (
 		<Box display='flex' justifyContent='center' paddingBlock={4} paddingInline={8}>
-			<ButtonGroup small role='toolbar' aria-label='Arrange open rooms'>
+			<ButtonGroup small role='toolbar' aria-label={t('Panes_Arrange_open_rooms')}>
 				{buttons.map(({ mode, title }) => (
 					<Button
 						key={mode}
 						small
 						secondary
 						square
-						title={title}
-						aria-label={title.split(':')[0]}
+						title={t(title)}
+						aria-label={t(title)}
 						disabled={mode === 'equalize' && panes < 2}
 						onClick={() => paneCommands.emit('action', mode === 'equalize' ? { type: 'equalize' } : { type: 'arrange', mode })}
 					>
