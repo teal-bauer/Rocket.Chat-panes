@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { useTranslation } from 'react-i18next';
 
 import DividerHandle from './DividerHandle';
-import type { Drop } from './DropLayer';
+import type { Drop, Dragged } from './DropLayer';
 import DropLayer, { isRoomDrag } from './DropLayer';
 import PaneBody from './PaneBody';
 import type { GroupActions } from './PaneGroup';
@@ -15,10 +15,9 @@ import PaneGroup, { TAB_BAR_HEIGHT } from './PaneGroup';
 import { getOpenMode, paneCommands, publishPaneSummary } from './bus';
 import type { Divider, Placement } from './layout';
 import { allViews, project } from './layout';
-import type { WorkspaceAction } from './state';
+import type { Target, WorkspaceAction } from './state';
 import { loadState, reduce, storageKey } from './state';
 import { parseView, threadView } from './views';
-import { LegacyRoomManager } from '../../../lib/LegacyRoomManager';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
 import { Rooms, Subscriptions } from '../../../stores';
 import RoomOpener from '../RoomOpener';
@@ -33,6 +32,17 @@ const goToRoom = (router: ReturnType<typeof useRouter>, rid: string) => {
 	const path = source && roomCoordinator.getRouteLink(source.t, source);
 	if (path) {
 		router.navigate(path as To, { replace: true });
+	}
+};
+
+const targetOf = (drop: Drop): Target => {
+	switch (drop.kind) {
+		case 'group':
+			return { type: 'place', beside: drop.beside, where: drop.where };
+		case 'between':
+			return { type: 'between', splitId: drop.splitId, index: drop.index };
+		case 'edge':
+			return { type: 'edge', where: drop.where };
 	}
 };
 
@@ -89,10 +99,6 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[layout, focused, size.width, size.height],
 	);
-
-	useEffect(() => {
-		LegacyRoomManager.setVisibleRooms((projection?.visible.length ?? 0) + 1);
-	}, [projection?.visible.length]);
 
 	const viewCount = allViews(layout).length;
 	const paneCount = projection?.visible.length ?? 0;
@@ -151,15 +157,9 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 		}))
 		.sort((a, b) => a.view.localeCompare(b.view));
 
-	const handleDrop = (view: string, drop: Drop) => {
+	const handleDrop = ({ views, active }: Dragged, drop: Drop) => {
 		setDragging(false);
-		if (drop.kind === 'group') {
-			apply({ type: 'place', view, beside: drop.beside, where: drop.where });
-		} else if (drop.kind === 'between') {
-			apply({ type: 'between', view, splitId: drop.splitId, index: drop.index });
-		} else {
-			apply({ type: 'edge', view, where: drop.where });
-		}
+		apply({ type: 'move', views, active, to: targetOf(drop) });
 	};
 
 	const handleResize = (divider: Divider, pixels: number) =>

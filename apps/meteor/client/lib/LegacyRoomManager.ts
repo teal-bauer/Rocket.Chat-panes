@@ -56,22 +56,29 @@ function close(typeName: string) {
 	}
 }
 
-// Rooms that are on screen in panes keep their message stream however many rooms were visited since.
-let visibleRooms = 0;
+// Rooms on screen in panes keep their message stream however many other rooms were opened since. Nothing opens a
+// room again while it stays on screen, so closing one would leave its pane blank.
+const retained = new Map<IRoom['_id'], number>();
 
-function setVisibleRooms(count: number) {
-	visibleRooms = count;
+function retain(rid: IRoom['_id']) {
+	retained.set(rid, (retained.get(rid) ?? 0) + 1);
+	return () => {
+		const count = (retained.get(rid) ?? 1) - 1;
+		if (count > 0) {
+			retained.set(rid, count);
+		} else {
+			retained.delete(rid);
+		}
+	};
 }
 
 function closeOlderRooms() {
-	const keep = Math.max(maxRoomsOpen, visibleRooms);
-	if (Object.keys(openedRooms).length <= keep) {
+	const closable = Object.values(openedRooms).filter((room) => !retained.has(room.rid));
+	if (closable.length <= maxRoomsOpen) {
 		return;
 	}
-	const roomsToClose = Object.values(openedRooms)
-		.sort((a, b) => b.lastSeen.getTime() - a.lastSeen.getTime())
-		.slice(keep);
-	return Array.from(roomsToClose).map((roomToClose) => close(roomToClose.typeName));
+	const roomsToClose = closable.sort((a, b) => b.lastSeen.getTime() - a.lastSeen.getTime()).slice(maxRoomsOpen);
+	return roomsToClose.map((roomToClose) => close(roomToClose.typeName));
 }
 
 async function closeAllRooms() {
@@ -325,7 +332,7 @@ export const LegacyRoomManager = {
 
 	closeAllRooms,
 
-	setVisibleRooms,
+	retain,
 
 	open,
 };
