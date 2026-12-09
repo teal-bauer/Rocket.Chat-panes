@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next';
 
 import FederatedRoomOriginServer from './FederatedRoomOriginServer';
 import ParentRoom from './ParentRoom';
-import { usePane } from '../panes/PaneContext';
 import RoomMemberStatus from './RoomMemberStatus';
 import RoomTitle from './RoomTitle';
 import RoomToolbox from './RoomToolbox';
 import RoomTopic from './RoomTopic';
+import { usePane } from '../panes/PaneContext';
 import Encrypted from './icons/Encrypted';
 import RoomGroupingMenu from './icons/RoomGroupingMenu';
 import Translate from './icons/Translate';

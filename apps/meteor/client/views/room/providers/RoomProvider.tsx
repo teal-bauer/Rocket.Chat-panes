@@ -19,9 +19,9 @@ import ImageGalleryProvider from '../../../providers/ImageGalleryProvider';
 import { Rooms, Subscriptions } from '../../../stores';
 import RoomNotFound from '../RoomNotFound';
 import RoomSkeleton from '../RoomSkeleton';
-import { usePane } from '../panes/PaneContext';
 import type { IRoomWithFederationOriginalName } from '../contexts/RoomContext';
 import { RoomContext } from '../contexts/RoomContext';
+import { usePane } from '../panes/PaneContext';
 
 export type RoomProviderProps = {
 	children: ReactNode;

@@ -69,9 +69,7 @@ const LayoutWithSidebar = ({ children }: LayoutWithSidebarProps) => {
 					<FeaturePreviewOn>
 						<SidebarRailHeader />
 					</FeaturePreviewOn>
-					<FeaturePreviewOff>
-						{isMobile || shouldToggle || secondarySidebar ? <NavBar /> : null}
-					</FeaturePreviewOff>
+					<FeaturePreviewOff>{isMobile || shouldToggle || secondarySidebar ? <NavBar /> : null}</FeaturePreviewOff>
 				</FeaturePreview>
 			)}
 			<Box

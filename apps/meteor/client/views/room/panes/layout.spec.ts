@@ -21,12 +21,15 @@ import {
 const minimum = { width: 300, height: 200 };
 const screen = { x: 0, y: 0, width: 1200, height: 800 };
 
-const names = (layout: Layout | undefined): string =>
-	!layout
-		? '-'
-		: layout.type === 'group'
-			? `[${layout.views.join(',')}]`
-			: `${layout.axis === 'row' ? 'row' : 'col'}(${layout.children.map(names).join(' ')})`;
+const names = (layout: Layout | undefined): string => {
+	if (!layout) {
+		return '-';
+	}
+	if (layout.type === 'group') {
+		return `[${layout.views.join(',')}]`;
+	}
+	return `${layout.axis === 'row' ? 'row' : 'col'}(${layout.children.map(names).join(' ')})`;
+};
 
 const sizesOf = (layout: Layout | undefined) =>
 	layout?.type === 'split' ? layout.sizes.map((size) => Math.round(size * 1000) / 1000) : [];

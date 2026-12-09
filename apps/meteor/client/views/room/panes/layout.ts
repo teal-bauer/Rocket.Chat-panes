@@ -374,7 +374,7 @@ function parseNode(value: unknown, seen: Set<string>): Layout | undefined {
 		return undefined;
 	}
 	if (node.type === 'group') {
-		const views = node.views;
+		const { views } = node;
 		return Array.isArray(views) &&
 			views.every((view) => typeof view === 'string') &&
 			typeof node.active === 'string' &&

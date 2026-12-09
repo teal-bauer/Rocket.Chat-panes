@@ -26,8 +26,8 @@ import ThreadTitle from './components/ThreadTitle';
 import { useThreadMainMessageQuery } from './hooks/useThreadMainMessageQuery';
 import { useToggleFollowingThreadMutation } from './hooks/useToggleFollowingThreadMutation';
 import { useGoToThreadList } from '../../hooks/useGoToThreadList';
-import ChatProvider from '../../providers/ChatProvider';
 import { usePane } from '../../panes/PaneContext';
+import ChatProvider from '../../providers/ChatProvider';
 
 export type ThreadProps = {
 	tmid: IMessage['_id'];

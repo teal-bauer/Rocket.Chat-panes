@@ -38,6 +38,17 @@ const focusAfterClose = (before: Layout, after: Layout | undefined, gone: string
 };
 
 /** The workspace after a change. A placement leaves the placed view focused; closing hands focus to a neighbour. */
+const placeIn = (layout: Layout, action: Extract<WorkspaceAction, { type: 'place' | 'between' | 'edge' }>): Layout | undefined => {
+	switch (action.type) {
+		case 'place':
+			return placeView(layout, action.view, action.beside, action.where);
+		case 'between':
+			return placeBetween(layout, action.view, action.splitId, action.index);
+		case 'edge':
+			return placeAtEdge(layout, action.view, action.where);
+	}
+};
+
 export function reduce(state: WorkspaceState, action: WorkspaceAction): WorkspaceState {
 	const { layout, focused } = state;
 
@@ -58,13 +69,7 @@ export function reduce(state: WorkspaceState, action: WorkspaceAction): Workspac
 		case 'place':
 		case 'between':
 		case 'edge': {
-			const next = !layout
-				? group([action.view])
-				: action.type === 'place'
-					? placeView(layout, action.view, action.beside, action.where)
-					: action.type === 'between'
-						? placeBetween(layout, action.view, action.splitId, action.index)
-						: placeAtEdge(layout, action.view, action.where);
+			const next = layout ? placeIn(layout, action) : group([action.view]);
 			return next === layout ? state : { layout: next, focused: action.view };
 		}
 		case 'resize':

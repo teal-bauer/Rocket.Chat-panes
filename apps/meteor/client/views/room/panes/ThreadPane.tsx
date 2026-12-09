@@ -1,7 +1,7 @@
 import { Box } from '@rocket.chat/fuselage';
 
-import Thread from '../contextualBar/Threads/Thread';
 import MessageHighlightProvider from '../MessageList/providers/MessageHighlightProvider';
+import Thread from '../contextualBar/Threads/Thread';
 import { DateListProvider } from '../providers/DateListProvider';
 import { SelectedMessagesProvider } from '../providers/SelectedMessagesProvider';
 
