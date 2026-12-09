@@ -2,16 +2,16 @@ import { useStableCallback } from '@rocket.chat/fuselage-hooks';
 import { useRoomToolbox, useRouter } from '@rocket.chat/ui-contexts';
 
 import { useRoom } from '../contexts/RoomContext';
-import { useIsSidePane } from '../panes/SidePaneContext';
+import { usePane } from '../panes/PaneContext';
 
 export const useGoToThreadList = ({ replace = false }: { replace?: boolean } = {}): (() => void) => {
 	const router = useRouter();
 	const room = useRoom();
-	const isSidePane = useIsSidePane();
+	const pane = usePane();
 	const { openTab } = useRoomToolbox();
 
 	return useStableCallback(() => {
-		if (isSidePane) {
+		if (pane) {
 			// An empty context shows the list; passing one keeps openTab from toggling the tab shut.
 			return openTab('thread', '');
 		}

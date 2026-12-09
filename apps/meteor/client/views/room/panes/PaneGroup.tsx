@@ -1,0 +1,161 @@
+import { Box, IconButton } from '@rocket.chat/fuselage';
+import { GenericMenu } from '@rocket.chat/ui-client';
+import type { DragEvent } from 'react';
+import { memo, useMemo } from 'react';
+
+import { PaneContext } from './PaneContext';
+import PaneRoom from './PaneRoom';
+import type { Arrangement, Group, Placement } from './layout';
+import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
+import { Rooms, Subscriptions } from '../../../stores';
+
+export const VIEW_DRAG_TYPE = 'application/x-rocketchat-pane-view';
+
+const useTab = (rid: string) => {
+	const subscription = Subscriptions.use((state) => state.find((record) => record.rid === rid));
+	const room = Rooms.use((state) => state.get(rid));
+	const source = subscription ?? room;
+
+	return {
+		name: source ? roomCoordinator.getRoomName(source.t, source) || rid : rid,
+		unread: subscription?.unread ?? 0,
+	};
+};
+
+type TabProps = {
+	rid: string;
+	active: boolean;
+	onActivate: (rid: string) => void;
+	onClose: (rid: string) => void;
+};
+
+const Tab = ({ rid, active, onActivate, onClose }: TabProps) => {
+	const { name, unread } = useTab(rid);
+
+	const handleDragStart = (event: DragEvent<HTMLElement>) => {
+		event.dataTransfer.setData(VIEW_DRAG_TYPE, rid);
+		event.dataTransfer.effectAllowed = 'move';
+	};
+
+	return (
+		<Box
+			role='tab'
+			aria-selected={active}
+			draggable
+			onDragStart={handleDragStart}
+			onClick={() => onActivate(rid)}
+			display='flex'
+			alignItems='center'
+			style={{
+				gap: 4,
+				padding: '0 4px 0 10px',
+				minWidth: 0,
+				maxWidth: 200,
+				cursor: 'grab',
+				fontWeight: active ? 700 : 400,
+				opacity: active ? 1 : 0.7,
+				borderInlineEnd: '1px solid var(--rcx-color-stroke-extra-light, rgba(0,0,0,.1))',
+			}}
+		>
+			<Box is='span' withTruncatedText fontScale='p2' title={name}>
+				{name}
+			</Box>
+			{unread > 0 && (
+				<Box
+					is='span'
+					fontScale='c2'
+					style={{ background: 'var(--rcx-color-badge-background-level-2, #156ff5)', color: '#fff', borderRadius: 8, padding: '0 5px' }}
+				>
+					{unread}
+				</Box>
+			)}
+			<IconButton
+				tiny
+				icon='cross'
+				title='Close'
+				aria-label={`Close ${name}`}
+				onClick={(event) => {
+					event.stopPropagation();
+					onClose(rid);
+				}}
+			/>
+		</Box>
+	);
+};
+
+export type GroupActions = {
+	onFocus: (rid: string) => void;
+	onClose: (rids: string[]) => void;
+	onSplit: (rid: string, where: Exclude<Placement, 'tab'>) => void;
+	onArrange: (mode: Arrangement) => void;
+	onEqualize: () => void;
+};
+
+type PaneGroupProps = {
+	group: Group;
+	focused: boolean;
+	multiple: boolean;
+	actions: GroupActions;
+};
+
+const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
+	const pane = useMemo(() => ({ focused }), [focused]);
+	const { onFocus, onClose, onSplit, onArrange, onEqualize } = actions;
+
+	const items = [
+		...(group.views.length > 1
+			? [
+					{ id: 'split-right', content: 'Move tab to a pane on the right', onClick: () => onSplit(group.active, 'right') },
+					{ id: 'split-below', content: 'Move tab to a pane below', onClick: () => onSplit(group.active, 'below') },
+				]
+			: []),
+		...(multiple
+			? [
+					{ id: 'equalize', content: 'Equalize pane sizes', onClick: onEqualize },
+					{ id: 'columns', content: 'Arrange as columns', onClick: () => onArrange('columns') },
+					{ id: 'rows', content: 'Arrange as rows', onClick: () => onArrange('rows') },
+					{ id: 'grid', content: 'Arrange as grid', onClick: () => onArrange('grid') },
+				]
+			: []),
+		{ id: 'tabs', content: 'Arrange all as tabs', onClick: () => onArrange('tabs') },
+		{ id: 'close', content: group.views.length > 1 ? 'Close all tabs in this pane' : 'Close pane', onClick: () => onClose(group.views) },
+	];
+
+	return (
+		<Box
+			display='flex'
+			flexDirection='column'
+			width='full'
+			height='full'
+			minWidth={0}
+			onPointerDownCapture={() => !focused && onFocus(group.active)}
+			data-pane-group={group.id}
+		>
+			<Box
+				role='tablist'
+				display='flex'
+				alignItems='center'
+				backgroundColor='tint'
+				style={{
+					flexShrink: 0,
+					height: 28,
+					boxShadow: focused ? 'inset 0 -2px 0 var(--rcx-color-font-info, #095ad2)' : 'inset 0 -1px 0 var(--rcx-color-stroke-extra-light, rgba(0,0,0,.1))',
+				}}
+			>
+				<Box display='flex' alignItems='stretch' style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden' }}>
+					{group.views.map((rid) => (
+						<Tab key={rid} rid={rid} active={rid === group.active} onActivate={onFocus} onClose={(view) => onClose([view])} />
+					))}
+				</Box>
+				<GenericMenu title='Pane options' icon='kebab' items={items} />
+			</Box>
+			<Box display='flex' flexGrow={1} minHeight={0}>
+				<PaneContext.Provider value={pane}>
+					<PaneRoom key={group.active} rid={group.active} />
+				</PaneContext.Provider>
+			</Box>
+		</Box>
+	);
+};
+
+export default memo(PaneGroup);

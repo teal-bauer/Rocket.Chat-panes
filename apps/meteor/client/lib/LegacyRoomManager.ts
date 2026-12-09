@@ -56,13 +56,21 @@ function close(typeName: string) {
 	}
 }
 
+// Rooms that are on screen in panes keep their message stream however many rooms were visited since.
+let visibleRooms = 0;
+
+function setVisibleRooms(count: number) {
+	visibleRooms = count;
+}
+
 function closeOlderRooms() {
-	if (Object.keys(openedRooms).length <= maxRoomsOpen) {
+	const keep = Math.max(maxRoomsOpen, visibleRooms);
+	if (Object.keys(openedRooms).length <= keep) {
 		return;
 	}
 	const roomsToClose = Object.values(openedRooms)
 		.sort((a, b) => b.lastSeen.getTime() - a.lastSeen.getTime())
-		.slice(maxRoomsOpen);
+		.slice(keep);
 	return Array.from(roomsToClose).map((roomToClose) => close(roomToClose.typeName));
 }
 
@@ -316,6 +324,8 @@ export const LegacyRoomManager = {
 	close,
 
 	closeAllRooms,
+
+	setVisibleRooms,
 
 	open,
 };

@@ -19,7 +19,7 @@ import ImageGalleryProvider from '../../../providers/ImageGalleryProvider';
 import { Rooms, Subscriptions } from '../../../stores';
 import RoomNotFound from '../RoomNotFound';
 import RoomSkeleton from '../RoomSkeleton';
-import { useIsSidePane } from '../panes/SidePaneContext';
+import { usePane } from '../panes/PaneContext';
 import type { IRoomWithFederationOriginalName } from '../contexts/RoomContext';
 import { RoomContext } from '../contexts/RoomContext';
 
@@ -40,7 +40,7 @@ export type RoomProviderProps = {
 
 const RoomProvider = ({ rid, children, embedded }: RoomProviderProps) => {
 	const layout = useLayout();
-	const isSidePane = useIsSidePane();
+	const pane = usePane();
 	// Only built when a caller asks for it: the ordinary room passes the layout's own context straight through.
 	// `showTopNavbarEmbeddedLayout` is forced off rather than inherited: it is the workspace saying that an
 	// embedded *page* should still show the navigation, which is a sentence about an iframe in someone else's
@@ -53,7 +53,7 @@ const RoomProvider = ({ rid, children, embedded }: RoomProviderProps) => {
 
 	const subscritionFromLocal = Subscriptions.use((state) => state.find((record) => record.rid === rid));
 
-	useRedirectOnSettingsChanged(isSidePane ? undefined : subscritionFromLocal);
+	useRedirectOnSettingsChanged(pane ? undefined : subscritionFromLocal);
 
 	useUsersNameChanged();
 
@@ -97,8 +97,10 @@ const RoomProvider = ({ rid, children, embedded }: RoomProviderProps) => {
 		}
 	}, [rid, room, fireRoomOpenedEvent]);
 
+	const inPane = !!pane;
+	const paneFocused = pane?.focused;
 	useEffect(() => {
-		if (isSidePane) {
+		if (inPane && !paneFocused) {
 			RoomManager.ensureStore(rid);
 			return;
 		}
@@ -106,7 +108,7 @@ const RoomProvider = ({ rid, children, embedded }: RoomProviderProps) => {
 		return (): void => {
 			RoomManager.back(rid);
 		};
-	}, [rid, isSidePane]);
+	}, [rid, inPane, paneFocused]);
 
 	// Prefetch first batch of history in parallel with room metadata fetches, instead of waiting
 	// for RoomBody's scroll/resize observer in useGetMore to fire.

@@ -184,7 +184,8 @@ class RoomCoordinatorClient extends RoomCoordinator {
 					id: name,
 					element: appLayout.wrap(
 						<MainLayout>
-							<RoomRoute key={name} extractOpenRoomParams={extractOpenRoomParams} />
+							{/* One key for every room route, so moving from a channel to a direct message keeps the panes mounted. */}
+							<RoomRoute key='room' extractOpenRoomParams={extractOpenRoomParams} />
 						</MainLayout>,
 					),
 				},

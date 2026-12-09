@@ -13,7 +13,7 @@ import { useMemo, useState } from 'react';
 
 import { useRoom } from '../contexts/RoomContext';
 import { getRoomGroup } from '../lib/getRoomGroup';
-import { useIsSidePane } from '../panes/SidePaneContext';
+import { usePane } from '../panes/PaneContext';
 import { useAppsRoomActions } from './hooks/useAppsRoomActions';
 import { useCoreRoomActions } from './hooks/useCoreRoomActions';
 import { useCoreRoomRoutes } from './hooks/useCoreRoomRoutes';
@@ -30,7 +30,7 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 			return closeTab();
 		}
 
-		if (isSidePane) {
+		if (pane) {
 			return setPaneTab({ tab: actionId, context });
 		}
 
@@ -54,7 +54,7 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 	});
 
 	const closeTab = useStableCallback(() => {
-		if (isSidePane) {
+		if (pane) {
 			return setPaneTab({});
 		}
 
@@ -75,10 +75,10 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 		});
 	});
 
-	const isSidePane = useIsSidePane();
+	const pane = usePane();
 	const [paneTab, setPaneTab] = useState<{ tab?: string; context?: string }>({});
 	const routeContext = useRouteParameter('context');
-	const context = isSidePane ? paneTab.context : routeContext;
+	const context = pane ? paneTab.context : routeContext;
 
 	const coreRoomActions = useCoreRoomActions();
 	const appsRoomActions = useAppsRoomActions();
@@ -100,7 +100,7 @@ const RoomToolboxProvider = ({ children }: RoomToolboxProviderProps) => {
 	);
 
 	const routeTab = useRouteParameter('tab');
-	const tabActionId = isSidePane ? paneTab.tab : routeTab;
+	const tabActionId = pane ? paneTab.tab : routeTab;
 	const tab = useMemo(() => {
 		if (!tabActionId) {
 			return undefined;

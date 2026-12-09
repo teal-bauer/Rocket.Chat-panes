@@ -3,9 +3,8 @@ import { useEmbeddedLayout } from '@rocket.chat/ui-client';
 import { useRouter } from '@rocket.chat/ui-contexts';
 import { useLayoutEffect, useState } from 'react';
 
-import RoomOpener from './RoomOpener';
 import RoomOpenerEmbedded from './RoomOpenerEmbedded';
-import RoomPanes from './panes/RoomPanes';
+import Workspace from './panes/Workspace';
 
 export type RoomRouteProps = {
 	extractOpenRoomParams: (routeParams: Record<string, string | null | undefined>) => {
@@ -20,23 +19,19 @@ const RoomRoute = ({ extractOpenRoomParams }: RoomRouteProps) => {
 
 	const isEmbeddedLayout = useEmbeddedLayout();
 
-	useLayoutEffect(
-		() =>
-			router.subscribeToRouteChange(() => {
-				setParams(extractOpenRoomParams(router.getRouteParameters()));
-			}),
-		[extractOpenRoomParams, router],
-	);
+	useLayoutEffect(() => {
+		// The extractor differs per room type, and one instance now serves them all.
+		setParams(extractOpenRoomParams(router.getRouteParameters()));
+		return router.subscribeToRouteChange(() => {
+			setParams(extractOpenRoomParams(router.getRouteParameters()));
+		});
+	}, [extractOpenRoomParams, router]);
 
 	if (isEmbeddedLayout) {
 		return <RoomOpenerEmbedded {...params} />;
 	}
 
-	return (
-		<RoomPanes>
-			<RoomOpener {...params} />
-		</RoomPanes>
-	);
+	return <Workspace {...params} />;
 };
 
 export default RoomRoute;
