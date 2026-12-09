@@ -37,12 +37,12 @@ const tabStyle = css`
 	min-width: 72px;
 	max-width: 220px;
 	border-radius: 6px 6px 0 0;
-	color: var(--rcx-color-font-secondary-info);
+	color: var(--rcx-color-font-hint);
 	cursor: grab;
 	user-select: none;
 
 	&:hover {
-		background: var(--rcx-color-surface-hover);
+		background: color-mix(in srgb, var(--rcx-color-surface-room) 55%, transparent);
 		color: var(--rcx-color-font-default);
 	}
 
@@ -56,20 +56,23 @@ const tabStyle = css`
 		visibility: visible;
 	}
 
+	/* The active tab is the front of its pane: the room's own surface, full-strength text and a bar along its top,
+	   blue in the focused pane and neutral in the others. */
 	&[aria-selected='true'] {
 		background: var(--rcx-color-surface-room);
 		color: var(--rcx-color-font-default);
+		font-weight: 600;
 		box-shadow:
-			inset 1px 0 0 var(--rcx-color-stroke-extra-light),
-			inset -1px 0 0 var(--rcx-color-stroke-extra-light),
-			inset 0 1px 0 var(--rcx-color-stroke-extra-light);
+			inset 1px 0 0 var(--rcx-color-stroke-light),
+			inset -1px 0 0 var(--rcx-color-stroke-light),
+			inset 0 3px 0 var(--rcx-color-stroke-dark);
 	}
 
 	[data-pane-focused='true'] &[aria-selected='true'] {
 		box-shadow:
-			inset 1px 0 0 var(--rcx-color-stroke-extra-light),
-			inset -1px 0 0 var(--rcx-color-stroke-extra-light),
-			inset 0 2px 0 var(--rcx-color-stroke-highlight);
+			inset 1px 0 0 var(--rcx-color-stroke-light),
+			inset -1px 0 0 var(--rcx-color-stroke-light),
+			inset 0 3px 0 var(--rcx-color-stroke-highlight);
 	}
 
 	&:focus-visible {
@@ -122,7 +125,7 @@ const PaneTab = ({ rid, active, onActivate, onClose }: TabProps) => {
 			title={name}
 		>
 			{thread ? <Icon name='thread' size='x16' /> : room && <RoomIcon room={room} />}
-			<Box is='span' withTruncatedText flexGrow={1} fontScale={active ? 'p2m' : 'p2'}>
+			<Box is='span' withTruncatedText flexGrow={1} fontScale='p2' style={{ fontWeight: 'inherit' }}>
 				{name}
 			</Box>
 			{unread > 0 && (

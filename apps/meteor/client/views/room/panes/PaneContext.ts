@@ -6,7 +6,7 @@ export type PaneInfo = {
 	width: number;
 	/** Set for a pane that shows one thread; `close` removes the pane. */
 	thread?: { close: () => void };
-	/** Moves a thread of this pane's room into a pane of its own. */
+	/** Opens a thread of this pane's room in a new pane beside this one. */
 	popOut?: (tmid: string) => void;
 };
 

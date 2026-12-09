@@ -1,3 +1,4 @@
+import type { OpenMode } from './bus';
 import type { Arrangement, Layout, Placement } from './layout';
 import {
 	allViews,
@@ -18,7 +19,7 @@ import {
 export type WorkspaceState = { layout?: Layout; focused?: string };
 
 export type WorkspaceAction =
-	| { type: 'open'; view: string }
+	| { type: 'open'; view: string; mode?: OpenMode }
 	| { type: 'focus'; view: string }
 	| { type: 'close'; views: string[] }
 	| { type: 'place'; view: string; beside: string; where: Placement }
@@ -53,8 +54,13 @@ export function reduce(state: WorkspaceState, action: WorkspaceAction): Workspac
 	const { layout, focused } = state;
 
 	switch (action.type) {
-		case 'open':
-			return { layout: openInPane(layout, focused, action.view), focused: action.view };
+		case 'open': {
+			const known = layout && focused && allViews(layout).includes(focused);
+			if (!known || action.mode === undefined || action.mode === 'replace' || allViews(layout).includes(action.view)) {
+				return { layout: openInPane(layout, focused, action.view), focused: action.view };
+			}
+			return { layout: placeView(layout, action.view, focused, action.mode === 'tab' ? 'tab' : 'right'), focused: action.view };
+		}
 		case 'focus':
 			return layout && allViews(layout).includes(action.view)
 				? { layout: openInPane(layout, focused, action.view), focused: action.view }

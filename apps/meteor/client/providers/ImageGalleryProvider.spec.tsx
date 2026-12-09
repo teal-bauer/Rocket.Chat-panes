@@ -53,3 +53,25 @@ it('ignores clicks outside gallery items', async () => {
 
 	expect(screen.getByRole('status', { name: 'Opened image' })).toBeEmptyDOMElement();
 });
+
+it('opens the gallery only in the room whose image was clicked', async () => {
+	render(
+		<>
+			<ImageGalleryProvider>
+				<button type='button' className='gallery-item' data-id='image-a'>
+					a.png
+				</button>
+				<OpenedImage />
+			</ImageGalleryProvider>
+			<ImageGalleryProvider>
+				<OpenedImage />
+			</ImageGalleryProvider>
+		</>,
+	);
+
+	await userEvent.click(screen.getByRole('button', { name: 'a.png' }));
+
+	const [first, second] = screen.getAllByRole('status', { name: 'Opened image' });
+	expect(first).toHaveTextContent('image-a');
+	expect(second).toBeEmptyDOMElement();
+});

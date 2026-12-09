@@ -1,0 +1,62 @@
+import { Box } from '@rocket.chat/fuselage';
+import type { DragEvent, MouseEvent } from 'react';
+import { memo, useMemo } from 'react';
+
+import { PaneContext } from './PaneContext';
+import type { GroupActions } from './PaneGroup';
+import PaneView from './PaneView';
+import type { Bounds } from './layout';
+import { VIEW_DRAG_TYPE, parseView } from './views';
+
+// The room's own header is the only <header> outside the message list. It becomes draggable on first press.
+const roomHeader = (target: EventTarget) => {
+	const header = (target as Element).closest?.('header');
+	return header && !header.closest('.messages-box') ? header : null;
+};
+
+type PaneBodyProps = {
+	view: string;
+	bounds: Bounds;
+	focused: boolean;
+	actions: GroupActions;
+};
+
+/**
+ * The content of a pane, placed over its group by the workspace. It is keyed by its view rather than by the group,
+ * so moving a room to another pane keeps it mounted instead of loading it again.
+ */
+const PaneBody = ({ view, bounds, focused, actions }: PaneBodyProps) => {
+	const { onFocus, onClose, onPopOut } = actions;
+	const { width } = bounds;
+	const pane = useMemo(
+		() => ({ focused, width, popOut: (tmid: string) => onPopOut(view, parseView(view).rid, tmid) }),
+		[focused, width, view, onPopOut],
+	);
+
+	const handleMouseDown = (event: MouseEvent<HTMLElement>) => roomHeader(event.target)?.setAttribute('draggable', 'true');
+
+	const handleDragStart = (event: DragEvent<HTMLElement>) => {
+		if (!event.dataTransfer.types.includes(VIEW_DRAG_TYPE) && roomHeader(event.target)) {
+			event.dataTransfer.setData(VIEW_DRAG_TYPE, view);
+			event.dataTransfer.effectAllowed = 'move';
+		}
+	};
+
+	return (
+		<Box
+			display='flex'
+			minWidth={0}
+			style={{ position: 'absolute', left: bounds.x, top: bounds.y, width: bounds.width, height: bounds.height }}
+			onPointerDownCapture={() => !focused && onFocus(view)}
+			onMouseDown={handleMouseDown}
+			onDragStart={handleDragStart}
+			data-pane-view={view}
+		>
+			<PaneContext.Provider value={pane}>
+				<PaneView view={view} width={width} onClose={onClose} />
+			</PaneContext.Provider>
+		</Box>
+	);
+};
+
+export default memo(PaneBody);

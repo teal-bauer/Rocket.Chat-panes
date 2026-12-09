@@ -12,6 +12,7 @@ import { useFollowMessageAction } from './useFollowMessageAction';
 import { useMarkAsUnreadMessageAction } from './useMarkAsUnreadMessageAction';
 import { useMessageActionAppsActionButtons } from './useMessageActionAppsActionButtons';
 import { useNewDiscussionMessageAction } from './useNewDiscussionMessageAction';
+import { useOpenThreadInPaneAction } from './useOpenThreadInPaneAction';
 import { usePermalinkAction } from './usePermalinkAction';
 import { usePinMessageAction } from './usePinMessageAction';
 import { useReadReceiptsDetailsAction } from './useReadReceiptsDetailsAction';
@@ -60,6 +61,7 @@ const MessageToolbarActionMenu = ({ message, context, room, subscription, onChan
 			},
 			{ room },
 		),
+		useOpenThreadInPaneAction(message, { room }),
 		useFollowMessageAction(message, { room, context }),
 		useUnFollowMessageAction(message, { room, context }),
 		useMarkAsUnreadMessageAction(message, { room, subscription }),

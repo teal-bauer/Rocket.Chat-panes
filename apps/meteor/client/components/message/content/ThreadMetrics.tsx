@@ -8,11 +8,14 @@ import {
 } from '@rocket.chat/fuselage';
 import { useResizeObserver } from '@rocket.chat/fuselage-hooks';
 import { useTimeAgo } from '@rocket.chat/ui-client';
+import type { DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ThreadMetricsFollow from './ThreadMetricsFollow';
 import ThreadMetricsParticipants from './ThreadMetricsParticipants';
 import { useGoToThread } from '../../../views/room/hooks/useGoToThread';
+import { usePane } from '../../../views/room/panes/PaneContext';
+import { VIEW_DRAG_TYPE, threadView } from '../../../views/room/panes/views';
 
 export type ThreadMetricsProps = {
 	unread: boolean;
@@ -32,6 +35,7 @@ const ThreadMetrics = ({ unread, mention, all, rid, mid, counter, participants, 
 	const format = useTimeAgo();
 
 	const goToThread = useGoToThread();
+	const pane = usePane();
 
 	const { ref, borderBoxSize } = useResizeObserver<HTMLDivElement>();
 
@@ -44,6 +48,12 @@ const ThreadMetrics = ({ unread, mention, all, rid, mid, counter, participants, 
 					data-rid={rid}
 					data-mid={mid}
 					onClick={() => goToThread({ rid, tmid: mid })}
+					// In a workspace of panes, the thread can be dragged into a pane of its own.
+					draggable={!!pane}
+					onDragStart={(event: DragEvent) => {
+						event.dataTransfer.setData(VIEW_DRAG_TYPE, threadView(rid, mid));
+						event.dataTransfer.effectAllowed = 'move';
+					}}
 					variant={unread ? 'primary' : 'secondary'}
 				>
 					{t('View_thread')}

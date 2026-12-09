@@ -3,6 +3,7 @@ import type { CSSProperties, DragEvent } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TAB_BAR_HEIGHT } from './PaneGroup';
 import type { Bounds, Divider, Placement, VisibleGroup } from './layout';
 import { VIEW_DRAG_TYPE } from './views';
 import { roomCoordinator } from '../../../lib/rooms/roomCoordinator';
@@ -41,9 +42,12 @@ export type Drop =
 
 const STRIP = 28;
 
-/** Which part of a pane a pointer is over: the middle makes a tab, an edge splits that side off. */
+/** Which part of a pane a pointer is over: the tab bar or the middle makes a tab, an edge splits that side off. */
 const zoneOf = (event: DragEvent<HTMLElement>): Placement => {
 	const box = event.currentTarget.getBoundingClientRect();
+	if (event.clientY - box.top < TAB_BAR_HEIGHT) {
+		return 'tab';
+	}
 	const x = (event.clientX - box.left) / box.width;
 	const y = (event.clientY - box.top) / box.height;
 	if (x > 0.25 && x < 0.75 && y > 0.25 && y < 0.75) {
@@ -61,6 +65,7 @@ const zoneOf = (event: DragEvent<HTMLElement>): Placement => {
 const previewStyle = (where: Placement): CSSProperties => ({
 	position: 'absolute',
 	inset: 6,
+	...(where === 'tab' && { inset: '25%' }),
 	...(where === 'left' && { right: '50%' }),
 	...(where === 'right' && { left: '50%' }),
 	...(where === 'above' && { bottom: '50%' }),
@@ -107,6 +112,18 @@ const edgeLabels = {
 	above: 'Panes_Drop_edge_above',
 	below: 'Panes_Drop_edge_below',
 } as const;
+
+// A new tab lands in the tab bar, so the bar lights up along with the middle of the pane.
+const tabBarPreview: CSSProperties = {
+	position: 'absolute',
+	left: 0,
+	right: 0,
+	top: 0,
+	height: TAB_BAR_HEIGHT,
+	boxShadow: 'inset 0 0 0 2px var(--rcx-color-stroke-highlight)',
+	background: 'color-mix(in srgb, var(--rcx-color-stroke-highlight) 14%, transparent)',
+	pointerEvents: 'none',
+};
 
 const rect = ({ x, y, width, height }: Bounds): CSSProperties => ({ position: 'absolute', left: x, top: y, width, height });
 
@@ -170,7 +187,8 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 	const edges: { where: Exclude<Placement, 'tab'>; style: CSSProperties }[] = [
 		{ where: 'left', style: { left: 0, top: 0, width: STRIP, height: size.height } },
 		{ where: 'right', style: { right: 0, top: 0, width: STRIP, height: size.height } },
-		{ where: 'above', style: { left: 0, top: 0, width: size.width, height: STRIP } },
+		// Thin, so the tab bars of the top panes stay reachable as drop targets.
+		{ where: 'above', style: { left: 0, top: 0, width: size.width, height: STRIP / 3 } },
 		{ where: 'below', style: { left: 0, bottom: 0, width: size.width, height: STRIP } },
 	];
 
@@ -181,6 +199,7 @@ const DropLayer = ({ visible, dividers, size, onDrop }: DropLayerProps) => {
 				const active = hover?.kind === 'group' && hover.groupId === group.id ? hover.where : undefined;
 				return (
 					<Box key={group.id} style={rect(bounds)} {...target(drop)}>
+						{active === 'tab' && <Box style={tabBarPreview} />}
 						{active && (
 							<Box style={previewStyle(active)}>
 								<Box fontScale='p2m' style={labelStyle}>

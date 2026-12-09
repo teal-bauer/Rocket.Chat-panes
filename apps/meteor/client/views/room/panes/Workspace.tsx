@@ -9,9 +9,10 @@ import { useTranslation } from 'react-i18next';
 import DividerHandle from './DividerHandle';
 import type { Drop } from './DropLayer';
 import DropLayer, { isRoomDrag } from './DropLayer';
+import PaneBody from './PaneBody';
 import type { GroupActions } from './PaneGroup';
-import PaneGroup from './PaneGroup';
-import { paneCommands, publishPaneSummary } from './bus';
+import PaneGroup, { TAB_BAR_HEIGHT } from './PaneGroup';
+import { getOpenMode, paneCommands, publishPaneSummary } from './bus';
 import type { Divider, Placement } from './layout';
 import { allViews, project } from './layout';
 import type { WorkspaceAction } from './state';
@@ -71,7 +72,7 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 
 	useEffect(() => {
 		if (routedRid) {
-			apply({ type: 'open', view: routedRid }, false);
+			apply({ type: 'open', view: routedRid, mode: getOpenMode() }, false);
 		}
 	}, [routedRid, apply]);
 
@@ -136,10 +137,19 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 			onSplit: (rid, where: Exclude<Placement, 'tab'>) => apply({ type: 'place', view: rid, beside: rid, where }),
 			onArrange: (mode) => apply({ type: 'arrange', mode }),
 			onEqualize: () => apply({ type: 'equalize' }),
-			onPopOut: (rid, tmid) => apply({ type: 'place', view: threadView(rid, tmid), beside: rid, where: 'right' }),
+			onPopOut: (beside, rid, tmid) => apply({ type: 'place', view: threadView(rid, tmid), beside, where: 'right' }),
 		}),
 		[apply],
 	);
+
+	// Sorted by view so that rearranging panes never reorders, and so never remounts, the rooms in the DOM.
+	const bodies = (projection?.visible ?? [])
+		.map(({ group, bounds }) => ({
+			view: group.active,
+			focused: group.active === focused,
+			bounds: { ...bounds, y: bounds.y + TAB_BAR_HEIGHT, height: Math.max(0, bounds.height - TAB_BAR_HEIGHT) },
+		}))
+		.sort((a, b) => a.view.localeCompare(b.view));
 
 	const handleDrop = (view: string, drop: Drop) => {
 		setDragging(false);
@@ -166,14 +176,11 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 		<Box ref={ref} position='relative' width='full' height='full' style={{ overflow: 'hidden' }} data-panes={allViews(layout).length}>
 			{projection?.visible.map(({ group, bounds }) => (
 				<Box key={group.id} style={{ position: 'absolute', left: bounds.x, top: bounds.y, width: bounds.width, height: bounds.height }}>
-					<PaneGroup
-						group={group}
-						focused={group.active === focused}
-						width={bounds.width}
-						multiple={projection.visible.length > 1}
-						actions={actions}
-					/>
+					<PaneGroup group={group} focused={group.active === focused} multiple={projection.visible.length > 1} actions={actions} />
 				</Box>
+			))}
+			{bodies.map(({ view, bounds, focused: isFocused }) => (
+				<PaneBody key={view} view={view} bounds={bounds} focused={isFocused} actions={actions} />
 			))}
 			{projection?.dividers.map((divider) => (
 				<DividerHandle key={`${divider.split.id}:${divider.index}`} divider={divider} onResize={handleResize} />

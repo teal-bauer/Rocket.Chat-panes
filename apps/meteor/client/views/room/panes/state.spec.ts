@@ -16,6 +16,30 @@ describe('workspace state', () => {
 		expect(state.focused).toBe('b');
 	});
 
+	it('opens a room as a new tab of the focused pane in tab mode', () => {
+		const state = run([
+			{ type: 'open', view: 'a' },
+			{ type: 'place', view: 'b', beside: 'a', where: 'right' },
+			{ type: 'focus', view: 'a' },
+			{ type: 'open', view: 'c', mode: 'tab' },
+		]);
+
+		expect(groupOf(state.layout, 'a')?.views).toEqual(['a', 'c']);
+		expect(groupOf(state.layout, 'b')?.views).toEqual(['b']);
+		expect(state.focused).toBe('c');
+	});
+
+	it('opens a room in a new pane beside the focused one in tile mode', () => {
+		const state = run([
+			{ type: 'open', view: 'a' },
+			{ type: 'open', view: 'c', mode: 'tile' },
+		]);
+
+		expect(state.layout?.type).toBe('split');
+		expect(views(state)).toEqual(['a', 'c']);
+		expect(state.focused).toBe('c');
+	});
+
 	it('focuses a room that is already open instead of opening it twice', () => {
 		const state = run([
 			{ type: 'open', view: 'a' },

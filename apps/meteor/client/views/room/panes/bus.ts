@@ -24,3 +24,21 @@ export const usePaneSummary = (): PaneSummary =>
 		(onChange) => changes.on('changed', onChange),
 		() => summary,
 	);
+
+/** Where a room opened from the sidebar or a link goes: a new tab in the focused pane, a new pane beside it, or in place of its room. */
+export type OpenMode = 'tab' | 'tile' | 'replace';
+
+const OPEN_MODE_KEY = 'rc-panes:open-mode';
+const isOpenMode = (value: unknown): value is OpenMode => value === 'tab' || value === 'tile' || value === 'replace';
+
+export const getOpenMode = (): OpenMode => {
+	const stored = window.localStorage.getItem(OPEN_MODE_KEY);
+	return isOpenMode(stored) ? stored : 'tab';
+};
+
+export const setOpenMode = (mode: OpenMode) => {
+	window.localStorage.setItem(OPEN_MODE_KEY, mode);
+	changes.emit('changed');
+};
+
+export const useOpenMode = (): OpenMode => useSyncExternalStore((onChange) => changes.on('changed', onChange), getOpenMode);

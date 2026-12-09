@@ -1,22 +1,23 @@
 import { css } from '@rocket.chat/css-in-js';
-import { Box } from '@rocket.chat/fuselage';
+import { Box, Icon } from '@rocket.chat/fuselage';
 import { GenericMenu } from '@rocket.chat/ui-client';
-import type { DragEvent, MouseEvent } from 'react';
-import { memo, useMemo } from 'react';
+import type { DragEvent } from 'react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { PaneContext } from './PaneContext';
 import PaneTab from './PaneTab';
-import PaneView from './PaneView';
+import { setOpenMode, useOpenMode } from './bus';
 import type { Arrangement, Group, Placement } from './layout';
-import { VIEW_DRAG_TYPE, parseView } from './views';
+import { VIEW_DRAG_TYPE } from './views';
+
+export const TAB_BAR_HEIGHT = 34;
 
 const tabBarStyle = css`
 	flex-shrink: 0;
-	height: 34px;
+	height: ${TAB_BAR_HEIGHT}px;
 	padding-inline-start: 4px;
-	background: var(--rcx-color-surface-tint);
-	box-shadow: inset 0 -1px 0 var(--rcx-color-stroke-extra-light);
+	background: var(--rcx-color-surface-neutral);
+	box-shadow: inset 0 -1px 0 var(--rcx-color-stroke-light);
 `;
 
 export type GroupActions = {
@@ -25,26 +26,21 @@ export type GroupActions = {
 	onSplit: (rid: string, where: Exclude<Placement, 'tab'>) => void;
 	onArrange: (mode: Arrangement) => void;
 	onEqualize: () => void;
-	onPopOut: (rid: string, tmid: string) => void;
+	onPopOut: (beside: string, rid: string, tmid: string) => void;
 };
 
 type PaneGroupProps = {
 	group: Group;
 	focused: boolean;
-	width: number;
 	multiple: boolean;
 	actions: GroupActions;
 };
 
-const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps) => {
-	const { onFocus, onClose, onSplit, onArrange, onEqualize, onPopOut } = actions;
-	const { active } = group;
-	const pane = useMemo(
-		() => ({ focused, width, popOut: (tmid: string) => onPopOut(parseView(active).rid, tmid) }),
-		[focused, width, active, onPopOut],
-	);
+const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
+	const { onFocus, onClose, onSplit, onArrange, onEqualize } = actions;
 
 	const { t } = useTranslation();
+	const openMode = useOpenMode();
 	const items = [
 		...(group.views.length > 1
 			? [
@@ -67,19 +63,21 @@ const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps)
 			onClick: () => onClose(group.views),
 		},
 	];
+	const openModes = [
+		{ mode: 'tab', label: t('Panes_Open_as_tab') },
+		{ mode: 'tile', label: t('Panes_Open_in_new_pane') },
+		{ mode: 'replace', label: t('Panes_Open_in_place') },
+	] as const;
+	const openItems = openModes.map(({ mode, label }) => ({
+		id: `open-${mode}`,
+		content: label,
+		addon: mode === openMode ? <Icon name='check' size='x16' /> : undefined,
+		onClick: () => setOpenMode(mode),
+	}));
 
-	// The room's own header is the only <header> outside the message list. It becomes draggable on first press.
-	const roomHeader = (target: EventTarget) => {
-		const header = (target as Element).closest?.('header');
-		return header && !header.closest('.messages-box') ? header : null;
-	};
-
-	const handleMouseDown = (event: MouseEvent<HTMLElement>) => roomHeader(event.target)?.setAttribute('draggable', 'true');
-
-	// Dragging the bar or the room header carries the pane's visible room; a tab sets its own.
+	// Dragging the bar carries the pane's visible room; a tab sets its own.
 	const handleDragStart = (event: DragEvent<HTMLElement>) => {
-		const fromBar = (event.target as Element).getAttribute?.('role') === 'tablist';
-		if (!event.dataTransfer.types.includes(VIEW_DRAG_TYPE) && (fromBar || roomHeader(event.target))) {
+		if (!event.dataTransfer.types.includes(VIEW_DRAG_TYPE) && (event.target as Element).getAttribute?.('role') === 'tablist') {
 			event.dataTransfer.setData(VIEW_DRAG_TYPE, group.active);
 			event.dataTransfer.effectAllowed = 'move';
 		}
@@ -90,10 +88,8 @@ const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps)
 			display='flex'
 			flexDirection='column'
 			width='full'
-			height='full'
 			minWidth={0}
 			onPointerDownCapture={() => !focused && onFocus(group.active)}
-			onMouseDown={handleMouseDown}
 			onDragStart={handleDragStart}
 			data-pane-group={group.id}
 			data-pane-focused={focused}
@@ -105,13 +101,8 @@ const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps)
 					))}
 				</Box>
 				<Box alignSelf='center' marginInlineEnd={4}>
-					<GenericMenu title={t('Panes_Options')} icon='kebab' items={items} />
+					<GenericMenu title={t('Panes_Options')} icon='kebab' sections={[{ items }, { title: t('Panes_Open_rooms'), items: openItems }]} />
 				</Box>
-			</Box>
-			<Box display='flex' flexGrow={1} minHeight={0}>
-				<PaneContext.Provider value={pane}>
-					<PaneView key={group.active} view={group.active} width={width} onClose={onClose} />
-				</PaneContext.Provider>
 			</Box>
 		</Box>
 	);
