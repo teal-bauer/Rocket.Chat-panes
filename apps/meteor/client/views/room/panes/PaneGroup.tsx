@@ -97,12 +97,13 @@ export type GroupActions = {
 type PaneGroupProps = {
 	group: Group;
 	focused: boolean;
+	width: number;
 	multiple: boolean;
 	actions: GroupActions;
 };
 
-const PaneGroup = ({ group, focused, multiple, actions }: PaneGroupProps) => {
-	const pane = useMemo(() => ({ focused }), [focused]);
+const PaneGroup = ({ group, focused, width, multiple, actions }: PaneGroupProps) => {
+	const pane = useMemo(() => ({ focused, width }), [focused, width]);
 	const { onFocus, onClose, onSplit, onArrange, onEqualize } = actions;
 
 	const items = [

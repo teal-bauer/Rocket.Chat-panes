@@ -6,9 +6,10 @@ import {
 	isRoomFederated,
 	isRoomNativeFederated,
 } from '@rocket.chat/core-typings';
-import { useRouter, useSetting } from '@rocket.chat/ui-contexts';
+import { useSetting } from '@rocket.chat/ui-contexts';
 import { useTranslation } from 'react-i18next';
 
+import { useGoToThread } from '../../../../../views/room/hooks/useGoToThread';
 import MessageToolbarItem from '../../MessageToolbarItem';
 
 export type ReplyInThreadMessageActionProps = {
@@ -18,7 +19,7 @@ export type ReplyInThreadMessageActionProps = {
 };
 
 const ReplyInThreadMessageAction = ({ message, room, subscription }: ReplyInThreadMessageActionProps) => {
-	const router = useRouter();
+	const goToThread = useGoToThread();
 	const threadsEnabled = useSetting('Threads_enabled', true);
 	const { t } = useTranslation();
 
@@ -39,18 +40,7 @@ const ReplyInThreadMessageAction = ({ message, room, subscription }: ReplyInThre
 			title={t('Reply_in_thread')}
 			onClick={(event) => {
 				event.stopPropagation();
-				const routeName = router.getRouteName();
-
-				if (routeName) {
-					router.navigate({
-						name: routeName,
-						params: {
-							...router.getRouteParameters(),
-							tab: 'thread',
-							context: message.tmid || message._id,
-						},
-					});
-				}
+				goToThread({ rid: room._id, tmid: message.tmid || message._id });
 			}}
 		/>
 	);

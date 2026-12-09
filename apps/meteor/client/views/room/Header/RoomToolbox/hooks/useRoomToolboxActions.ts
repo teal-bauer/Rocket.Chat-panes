@@ -9,6 +9,9 @@ import { resolveLayoutForRoomType } from './parseLayoutSetting';
 import { processRoomActions } from './processRoomActions';
 import type { RoomToolboxBaseAction } from './processRoomActions';
 import { useRoom } from '../../../contexts/RoomContext';
+import { usePane } from '../../../panes/PaneContext';
+
+const TOOLBOX_EXPANDED_PANE_WIDTH = 900;
 
 type MenuSection = {
 	id: string;
@@ -37,7 +40,10 @@ const actionToMenuItem = (
 
 export const useRoomToolboxActions = ({ actions, openTab }: Pick<RoomToolboxContextValue, 'actions' | 'openTab'>) => {
 	const { t } = useTranslation();
-	const { roomToolboxExpanded } = useLayout();
+	const { roomToolboxExpanded: layoutExpanded } = useLayout();
+	// Panes are narrower than the window, so a pane keeps the actions in the menu until it has room for them.
+	const paneWidth = usePane()?.width;
+	const roomToolboxExpanded = layoutExpanded && (paneWidth === undefined || paneWidth >= TOOLBOX_EXPANDED_PANE_WIDTH);
 	const room = useRoom();
 	const isLayoutPreviewEnabled = useFeaturePreview('roomToolboxLayout');
 

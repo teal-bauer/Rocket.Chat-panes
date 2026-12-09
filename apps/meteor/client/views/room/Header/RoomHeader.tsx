@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import FederatedRoomOriginServer from './FederatedRoomOriginServer';
 import ParentRoom from './ParentRoom';
+import { usePane } from '../panes/PaneContext';
 import RoomMemberStatus from './RoomMemberStatus';
 import RoomTitle from './RoomTitle';
 import RoomToolbox from './RoomToolbox';
@@ -34,6 +35,8 @@ export type RoomHeaderProps = {
 
 const RoomHeader = ({ room, slots = {} }: RoomHeaderProps) => {
 	const { t } = useTranslation();
+	// The sidebar already offers favorites, and a pane's title space is better spent on the topic.
+	const inPane = !!usePane();
 
 	return (
 		<Header>
@@ -42,7 +45,7 @@ const RoomHeader = ({ room, slots = {} }: RoomHeaderProps) => {
 			{slots?.preContent}
 			<HeaderContent>
 				<HeaderContentRow>
-					<RoomGroupingMenu room={room} />
+					{!inPane && <RoomGroupingMenu room={room} />}
 					<RoomTitle room={room} />
 					{isRoomFederated(room) && <FederatedRoomOriginServer room={room} />}
 					<Encrypted room={room} />

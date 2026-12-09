@@ -36,7 +36,7 @@ const Sidebar = () => {
 			<SidebarRoomList />
 			<NowPlayingSection />
 			{!isMobile && <SidebarUser />}
-			<SidebarFooter />
+			{(isMobile || sidebar.shouldToggle) && <SidebarFooter />}
 		</FuselageSidebar>
 	);
 };

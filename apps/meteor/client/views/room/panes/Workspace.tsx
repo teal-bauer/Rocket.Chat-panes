@@ -140,7 +140,12 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 
 	const [dragging, setDragging] = useState(false);
 	useEffect(() => {
-		const start = (event: DragEvent) => isRoomDrag(event) && setDragging(true);
+		// The overlay covers the dragged element, and changing the page inside dragstart makes browsers cancel the drag.
+		const start = (event: DragEvent) => {
+			if (isRoomDrag(event)) {
+				window.setTimeout(() => setDragging(true), 0);
+			}
+		};
 		const stop = () => setDragging(false);
 		// A dragged tab's element is gone by the time the drag ends, so no dragend arrives; pointer events only resume after it.
 		// A drop outside a pane would otherwise follow the dragged link away from the page.
@@ -197,7 +202,7 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 		<Box ref={ref} position='relative' width='full' height='full' style={{ overflow: 'hidden' }} data-panes={allViews(layout).length}>
 			{projection?.visible.map(({ group, bounds }) => (
 				<Box key={group.id} style={{ position: 'absolute', left: bounds.x, top: bounds.y, width: bounds.width, height: bounds.height }}>
-					<PaneGroup group={group} focused={group.active === focused} multiple={projection.visible.length > 1} actions={actions} />
+					<PaneGroup group={group} focused={group.active === focused} width={bounds.width} multiple={projection.visible.length > 1} actions={actions} />
 				</Box>
 			))}
 			{projection?.dividers.map((divider) => (

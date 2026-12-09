@@ -22,9 +22,7 @@ const SidebarHeader = () => {
 				<Box flexGrow={1} />
 				<NavBarControlsSection />
 			</NavBar>
-			<Box display='flex' justifyContent='center' padding={4}>
-				<PaneToolbar />
-			</Box>
+			<PaneToolbar />
 		</>
 	);
 };
