@@ -8,6 +8,7 @@ import SidebarHeader from './SidebarHeader';
 import SidebarSearch from './SidebarSearch';
 import SidebarUser from './SidebarUser';
 import SidebarFooter from './footer';
+import PaneToolbar from '../navbar/PaneToolbar';
 import BannerSection from './sections/BannerSection';
 import NowPlayingSection from './sections/NowPlayingSection';
 
@@ -35,6 +36,7 @@ const Sidebar = () => {
 			{!isMobile && <SidebarSearch />}
 			<SidebarRoomList />
 			<NowPlayingSection />
+			{!isMobile && <PaneToolbar />}
 			{!isMobile && <SidebarUser />}
 			{(isMobile || sidebar.shouldToggle) && <SidebarFooter />}
 		</FuselageSidebar>

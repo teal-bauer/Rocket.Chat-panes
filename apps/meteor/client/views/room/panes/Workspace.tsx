@@ -69,6 +69,7 @@ const DividerHandle = ({ divider, onResize }: { divider: Divider; onResize: (div
 				zIndex: 5,
 				touchAction: 'none',
 				cursor: horizontal ? 'col-resize' : 'row-resize',
+				background: `linear-gradient(var(--rcx-color-stroke-light, #cbced1), var(--rcx-color-stroke-light, #cbced1)) center / ${horizontal ? '1px 100%' : '100% 1px'} no-repeat`,
 				...(horizontal
 					? { left: divider.bounds.x - 3, top: divider.bounds.y, width: 6, height: divider.bounds.height }
 					: { left: divider.bounds.x, top: divider.bounds.y - 3, width: divider.bounds.width, height: 6 }),
@@ -86,8 +87,10 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 	const routed = useOpenRoom({ type, reference });
 	const routedRid = routed.data?.rid;
 
-	const [state, replace] = useReducer((_: ReturnType<typeof loadState>, next: ReturnType<typeof loadState>) => next, undefined, () =>
-		loadState(window.localStorage.getItem(storageKey(userId))),
+	const [state, replace] = useReducer(
+		(_: ReturnType<typeof loadState>, next: ReturnType<typeof loadState>) => next,
+		undefined,
+		() => loadState(window.localStorage.getItem(storageKey(userId))),
 	);
 	const stateRef = useRef(state);
 	stateRef.current = state;
@@ -202,7 +205,13 @@ const Workspace = ({ type, reference }: WorkspaceProps) => {
 		<Box ref={ref} position='relative' width='full' height='full' style={{ overflow: 'hidden' }} data-panes={allViews(layout).length}>
 			{projection?.visible.map(({ group, bounds }) => (
 				<Box key={group.id} style={{ position: 'absolute', left: bounds.x, top: bounds.y, width: bounds.width, height: bounds.height }}>
-					<PaneGroup group={group} focused={group.active === focused} width={bounds.width} multiple={projection.visible.length > 1} actions={actions} />
+					<PaneGroup
+						group={group}
+						focused={group.active === focused}
+						width={bounds.width}
+						multiple={projection.visible.length > 1}
+						actions={actions}
+					/>
 				</Box>
 			))}
 			{projection?.dividers.map((divider) => (
