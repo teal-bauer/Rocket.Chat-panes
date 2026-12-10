@@ -14,7 +14,14 @@ import { SearchActiveOptionContext, useSearchActiveOption } from './hooks/useSea
 import { useSearchClick } from './hooks/useSearchClick';
 import { useSearchFocus } from './hooks/useSearchFocus';
 
-const NavBarSearch = () => {
+type NavBarSearchProps = {
+	/** Focuses the input on mount, for a search that opens on demand. */
+	autoFocus?: boolean;
+	/** Called when the results close after having been open: a room was picked, Escape was pressed or the user clicked away. */
+	onClose?: () => void;
+};
+
+const NavBarSearch = ({ autoFocus, onClose }: NavBarSearchProps) => {
 	const { t } = useTranslation();
 	const focusManager = useFocusManager();
 	const shortcut = getShortcutLabel();
@@ -41,6 +48,20 @@ const NavBarSearch = () => {
 	const { activeId, handleKeyDown, handleInput, contextValue } = useSearchActiveOption(state, overlayProps.id);
 	const handleFocus = useSearchFocus(state);
 	const handleClick = useSearchClick(state);
+
+	const wasOpen = useRef(false);
+	useEffect(() => {
+		if (wasOpen.current && !state.isOpen) {
+			onClose?.();
+		}
+		wasOpen.current = state.isOpen;
+	}, [state.isOpen, onClose]);
+
+	useEffect(() => {
+		if (autoFocus) {
+			setFocus('filterText');
+		}
+	}, [autoFocus, setFocus]);
 
 	const handleEscSearch = useCallback(() => {
 		resetField('filterText');

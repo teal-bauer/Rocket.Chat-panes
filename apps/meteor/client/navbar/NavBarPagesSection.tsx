@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import NavBarPagesGroup from './NavBarPagesGroup';
 import type { PagesDensity } from './NavBarPagesGroup/NavBarPagesGroup';
 import SidebarToggler from '../components/SidebarToggler';
+import SidebarToggleIcon from '../sidebar/SidebarToggleIcon';
 import { toggleSidebar, useSidebarLayout } from '../sidebar/sidebarLayout';
 
 const NavBarPagesSection = ({ density = 'full' }: { density?: PagesDensity }) => {
@@ -21,7 +22,7 @@ const NavBarPagesSection = ({ density = 'full' }: { density?: PagesDensity }) =>
 			) : (
 				<NavBarGroup>
 					<NavBarItem
-						icon='sidebar'
+						icon={<SidebarToggleIcon collapsed={collapsed} />}
 						size='small'
 						title={`${t(collapsed ? 'Sidebar_show' : 'Sidebar_hide')} (Ctrl/Cmd+\\)`}
 						aria-pressed={!collapsed}

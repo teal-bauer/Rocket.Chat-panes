@@ -4,6 +4,8 @@ import { GenericMenu } from '@rocket.chat/ui-client';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import PaneLayoutMenu from './PaneLayoutMenu';
+import { more, primary, useLayoutMenuItems } from './paneLayouts';
 import { paneCommands, usePaneSummary } from '../views/room/panes/bus';
 import type { WorkspaceAction } from '../views/room/panes/state';
 
@@ -37,30 +39,14 @@ const glyph = (children: ReactNode) => (
 	</svg>
 );
 
-type Item = { id: string; title: string; action: WorkspaceAction; needsPanes?: boolean };
-
-const primary: (Item & { icon: keyof typeof icons })[] = [
-	{ id: 'columns', icon: 'columns', title: 'Panes_Arrange_columns', action: { type: 'arrange', mode: 'columns' } },
-	{ id: 'rows', icon: 'rows', title: 'Panes_Arrange_rows', action: { type: 'arrange', mode: 'rows' } },
-	{ id: 'grid', icon: 'grid', title: 'Panes_Arrange_grid', action: { type: 'arrange', mode: 'grid' } },
-	{ id: 'tabs', icon: 'tabs', title: 'Panes_Arrange_tabs', action: { type: 'arrange', mode: 'tabs' } },
-];
-
-const more: Item[] = [
-	{ id: 'main', title: 'Panes_Arrange_main', action: { type: 'arrange', mode: 'main' } },
-	{ id: 'spread', title: 'Panes_Arrange_spread', action: { type: 'arrange', mode: 'spread' } },
-	{ id: 'equalize', title: 'Panes_Equalize', action: { type: 'equalize' }, needsPanes: true },
-	{ id: 'equalize-widths', title: 'Panes_Equalize_widths', action: { type: 'equalize', axis: 'row' }, needsPanes: true },
-	{ id: 'equalize-heights', title: 'Panes_Equalize_heights', action: { type: 'equalize', axis: 'column' }, needsPanes: true },
-];
-
 // Below this width the buttons do not fit beside each other, so everything goes behind one menu.
 const COMPACT = 200;
 
 /** Ways to arrange the open rooms; there is nothing to arrange with fewer than two. */
 const PaneToolbar = () => {
 	const { t } = useTranslation();
-	const { views, panes } = usePaneSummary();
+	const { views } = usePaneSummary();
+	const menuItems = useLayoutMenuItems();
 	const { ref, contentBoxSize } = useResizeObserver<HTMLDivElement>();
 	const compact = (contentBoxSize.inlineSize ?? Infinity) < COMPACT;
 
@@ -69,23 +55,11 @@ const PaneToolbar = () => {
 	}
 
 	const run = (action: WorkspaceAction) => paneCommands.emit('action', action);
-	const menuItems = (items: Item[]) =>
-		items.map(({ id, title, action, needsPanes }) => ({
-			id,
-			content: t(title),
-			disabled: needsPanes && panes < 2,
-			onClick: () => run(action),
-		}));
 
 	return (
 		<Box ref={ref} display='flex' justifyContent='center' paddingBlock={4} paddingInline={8}>
 			{compact ? (
-				<GenericMenu
-					title={t('Panes_Arrange_open_rooms')}
-					icon='customize'
-					items={menuItems([...primary, ...more])}
-					placement='top-start'
-				/>
+				<PaneLayoutMenu placement='top-start' />
 			) : (
 				<ButtonGroup small role='toolbar' aria-label={t('Panes_Arrange_open_rooms')}>
 					{primary.map(({ id, icon, title, action }) => (

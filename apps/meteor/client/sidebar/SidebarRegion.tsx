@@ -1,16 +1,15 @@
 import { FocusScope } from '@react-aria/focus';
 import { css } from '@rocket.chat/css-in-js';
-import { Box, NavBarItem } from '@rocket.chat/fuselage';
+import { Box } from '@rocket.chat/fuselage';
 import { useLayout } from '@rocket.chat/ui-contexts';
 import type { PointerEvent } from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import tinykeys from 'tinykeys';
 
+import CollapsedSidebar, { COLLAPSED_SIDEBAR_WIDTH } from './CollapsedSidebar';
 import Sidebar from './Sidebar';
 import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, setSidebarLayout, toggleSidebar, useSidebarLayout } from './sidebarLayout';
-
-const RAIL = 40;
 
 const SidebarRegion = () => {
 	const { t } = useTranslation();
@@ -131,31 +130,18 @@ const SidebarRegion = () => {
 				style={
 					customized && (collapsed || width)
 						? {
-								width: collapsed ? RAIL : width,
-								minWidth: collapsed ? RAIL : width,
+								width: collapsed ? COLLAPSED_SIDEBAR_WIDTH : width,
+								minWidth: collapsed ? COLLAPSED_SIDEBAR_WIDTH : width,
 								transition: resizing ? 'none' : 'width 0.15s, min-width 0.15s',
 							}
 						: undefined
 				}
 			>
-				<Box
-					display='flex'
-					flexDirection='column'
-					width='full'
-					height='full'
-					style={{ overflow: 'hidden', visibility: collapsed && customized ? 'hidden' : undefined }}
-				>
-					<Sidebar />
-				</Box>
-				{customized && collapsed && (
-					<Box position='absolute' style={{ top: 6, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
-						<NavBarItem
-							icon='sidebar'
-							size='small'
-							title={`${t('Sidebar_show')} (Ctrl/Cmd+\\)`}
-							aria-pressed={false}
-							onClick={toggleSidebar}
-						/>
+				{customized && collapsed ? (
+					<CollapsedSidebar />
+				) : (
+					<Box display='flex' flexDirection='column' width='full' height='full' style={{ overflow: 'hidden' }}>
+						<Sidebar />
 					</Box>
 				)}
 				{customized && (
